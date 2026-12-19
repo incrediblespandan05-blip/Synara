@@ -1,9 +1,9 @@
-const CACHE_NAME = 'synara-pwa-v2';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/synara-logo.jpg', '/icon-192.png', '/icon-512.png'];
+const CACHE_NAME = 'synara-pwa-v3';
+const STATIC_ASSETS = ['/manifest.webmanifest', '/synara-logo.jpg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
   self.skipWaiting();
 });
@@ -21,11 +21,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  // Always fetch latest HTML/JS/CSS from network first so UI updates appear immediately
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (res.ok && event.request.url.startsWith(self.location.origin)) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
         return res;
       })
       .catch(() => caches.match(event.request))
