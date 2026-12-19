@@ -1,0 +1,899 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AudioLines,
+  Check,
+  Download,
+  Menu,
+  MessageCircle,
+  Mic,
+  MicOff,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pencil,
+  Plus,
+  Send,
+  Settings,
+  Trash2,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { analyzeConversationIntelligence } from './engines/conversationIntelligence';
+import {
+  extractMemoryCandidate,
+  retrieveRelevantMemories,
+} from './engines/memoryEngine';
+import { generateReflectionInsights } from './engines/reflectionEngine';
+import { generatePersonalizedResponse } from './engines/responseEngine';
+import { evaluateSafety } from './engines/safetyEngine';
+import {
+  getVoiceProfile,
+  speakText,
+  SpeechRecognitionHandle,
+  startListening,
+  stopSpeaking,
+} from './engines/voiceEngine';
+import { GlowingOrb } from './components/GlowingOrb';
+import { SettingsPanel } from './components/SettingsPanel';
+import {
+  ConversationThread,
+  LLMSettings,
+  MemoryCategory,
+  MemoryItem,
+  Message,
+} from './types/companion';
+
+type ActiveTab = 'chat' | 'settings';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const STORAGE_KEYS = {
+  threads: 'synara_threads_v1',
+  memories: 'synara_memories_v1',
+  settings: 'synara_settings_v1',
+};
+
+const DEFAULT_SETTINGS: LLMSettings = {
+  provider: 'local',
+  apiKey: '',
+  model: '',
+  autoSpeakReplies: false,
+  selectedVoiceId: 'f-clara',
+  autoApproveMemories: false,
+  showEngineTrace: false,
+};
+
+const STARTER_PROMPTS = [
+  "I'd love to talk through something on my mind.",
+  'I had a good moment today and want to share it.',
+  'Give me something thoughtful to reflect on today.',
+  'Just looking for a calm, easy conversation.',
+];
+
+function createEmptyThread(): ConversationThread {
+  const now = new Date().toISOString();
+  return {
+    id: `thread_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+    title: 'New conversation',
+    createdAt: now,
+    updatedAt: now,
+    messages: [],
+  };
+}
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('chat');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const [threads, setThreads] = useState<ConversationThread[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.threads);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ConversationThread[];
+        if (parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [createEmptyThread()];
+  });
+
+  const [activeThreadId, setActiveThreadId] = useState<string>(() => threads[0].id);
+  const [editingThreadId, setEditingThreadId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState('');
+
+  const [memories, setMemories] = useState<MemoryItem[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.memories);
+      return raw ? (JSON.parse(raw) as MemoryItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [settings, setSettings] = useState<LLMSettings>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.settings);
+      return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
+  });
+
+  const [draft, setDraft] = useState('');
+  const [isThinking, setIsThinking] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voiceBannerMsg, setVoiceBannerMsg] = useState<string | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(
+    null
+  );
+
+  const recognitionRef = useRef<SpeechRecognitionHandle | null>(null);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  const activeThread = useMemo(
+    () => threads.find((t) => t.id === activeThreadId) ?? threads[0],
+    [threads, activeThreadId]
+  );
+
+  const allMessages = useMemo(
+    () => threads.flatMap((t) => t.messages),
+    [threads]
+  );
+
+  const reflectionInsights = useMemo(
+    () => generateReflectionInsights(allMessages, memories),
+    [allMessages, memories]
+  );
+
+  const activeVoice = useMemo(
+    () => getVoiceProfile(settings.selectedVoiceId),
+    [settings.selectedVoiceId]
+  );
+
+  const hasText = draft.trim().length > 0;
+  const isWelcomeScreen = activeThread.messages.length === 0;
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.threads, JSON.stringify(threads));
+    } catch {
+      // ignore
+    }
+  }, [threads]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.memories, JSON.stringify(memories));
+    } catch {
+      // ignore
+    }
+  }, [memories]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+    } catch {
+      // ignore
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    if (!isWelcomeScreen) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [activeThread.messages.length, isThinking, isWelcomeScreen]);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const result = await installPrompt.userChoice;
+    if (result.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
+
+  const handleUpdateSettings = (next: Partial<LLMSettings>) => {
+    setSettings((prev) => ({ ...prev, ...next }));
+  };
+
+  const handleNewThread = () => {
+    const fresh = createEmptyThread();
+    setThreads((prev) => [fresh, ...prev]);
+    setActiveThreadId(fresh.id);
+    setActiveTab('chat');
+    setSidebarOpen(false);
+  };
+
+  const handleStartRename = (thread: ConversationThread) => {
+    setEditingThreadId(thread.id);
+    setEditingTitle(thread.title);
+  };
+
+  const handleCommitRename = () => {
+    if (!editingThreadId) return;
+    const trimmed = editingTitle.trim();
+    if (trimmed) {
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === editingThreadId
+            ? { ...t, title: trimmed, updatedAt: new Date().toISOString() }
+            : t
+        )
+      );
+    }
+    setEditingThreadId(null);
+    setEditingTitle('');
+  };
+
+  const handleDeleteThread = (threadId: string) => {
+    setThreads((prev) => {
+      const remaining = prev.filter((t) => t.id !== threadId);
+      if (remaining.length === 0) {
+        const fresh = createEmptyThread();
+        setActiveThreadId(fresh.id);
+        return [fresh];
+      }
+      if (activeThreadId === threadId) {
+        setActiveThreadId(remaining[0].id);
+      }
+      return remaining;
+    });
+    if (editingThreadId === threadId) {
+      setEditingThreadId(null);
+    }
+  };
+
+  const handleSaveMemory = (
+    title: string,
+    content: string,
+    category: MemoryCategory,
+    tags: string[] = []
+  ) => {
+    const now = new Date().toISOString();
+    const item: MemoryItem = {
+      id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      content,
+      category,
+      approved: true,
+      active: true,
+      tags,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setMemories((prev) => [item, ...prev]);
+  };
+
+  const handleApproveCandidate = (messageId: string) => {
+    const targetMsg = activeThread.messages.find((m) => m.id === messageId);
+    const cand = targetMsg?.memoryCandidate;
+    if (!cand || cand.saved) return;
+
+    handleSaveMemory(cand.title, cand.content, cand.category, cand.tags);
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === activeThread.id
+          ? {
+              ...t,
+              messages: t.messages.map((m) =>
+                m.id === messageId && m.memoryCandidate
+                  ? { ...m, memoryCandidate: { ...m.memoryCandidate, saved: true } }
+                  : m
+              ),
+            }
+          : t
+      )
+    );
+  };
+
+  const handleDismissCandidate = (messageId: string) => {
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === activeThread.id
+          ? {
+              ...t,
+              messages: t.messages.map((m) =>
+                m.id === messageId && m.memoryCandidate
+                  ? {
+                      ...m,
+                      memoryCandidate: { ...m.memoryCandidate, dismissed: true },
+                    }
+                  : m
+              ),
+            }
+          : t
+      )
+    );
+  };
+
+  const sendMessage = async (textOverride?: string) => {
+    const text = (textOverride ?? draft).trim();
+    if (!text || isThinking) return;
+
+    if (!textOverride) setDraft('');
+    setVoiceBannerMsg(null);
+
+    const signal = analyzeConversationIntelligence(text, activeThread.messages);
+    const candidate = extractMemoryCandidate(text, memories);
+    if (candidate && settings.autoApproveMemories) {
+      handleSaveMemory(
+        candidate.title,
+        candidate.content,
+        candidate.category,
+        candidate.tags
+      );
+      candidate.saved = true;
+    }
+    const relevantMemories = retrieveRelevantMemories(text, memories);
+    const safety = evaluateSafety(text);
+
+    const userMsg: Message = {
+      id: `msg_u_${Date.now()}`,
+      role: 'user',
+      content: text,
+      timestamp: new Date().toISOString(),
+      signals: signal,
+      memoryCandidate: candidate,
+    };
+
+    const updatedHistory = [...activeThread.messages, userMsg];
+    const nextTitle =
+      activeThread.messages.length === 0
+        ? text.slice(0, 34) + (text.length > 34 ? '...' : '')
+        : activeThread.title;
+
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === activeThread.id
+          ? {
+              ...t,
+              title: nextTitle,
+              updatedAt: new Date().toISOString(),
+              messages: updatedHistory,
+            }
+          : t
+      )
+    );
+
+    setIsThinking(true);
+
+    try {
+      const { reply, trace } = await generatePersonalizedResponse({
+        userText: text,
+        history: updatedHistory,
+        signal,
+        memories: relevantMemories,
+        safety,
+        reflections: reflectionInsights,
+        settings,
+      });
+
+      const assistantMsg: Message = {
+        id: `msg_a_${Date.now()}`,
+        role: 'assistant',
+        content: reply,
+        timestamp: new Date().toISOString(),
+        safety,
+        trace,
+        voiceId: settings.selectedVoiceId,
+      };
+
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === activeThread.id
+            ? {
+                ...t,
+                updatedAt: new Date().toISOString(),
+                messages: [...updatedHistory, assistantMsg],
+              }
+            : t
+        )
+      );
+
+      if (settings.autoSpeakReplies) {
+        speakText(
+          reply,
+          settings.selectedVoiceId,
+          () => setIsSpeaking(true),
+          () => setIsSpeaking(false)
+        );
+      }
+    } finally {
+      setIsThinking(false);
+    }
+  };
+
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    setVoiceBannerMsg(`Listening (${activeVoice.name})... speak freely`);
+    setIsListening(true);
+    recognitionRef.current = startListening(
+      (transcript, isFinal) => {
+        setDraft(transcript);
+        if (isFinal && transcript.trim()) {
+          setIsListening(false);
+          sendMessage(transcript);
+        }
+      },
+      (err) => {
+        setVoiceBannerMsg(err);
+        setIsListening(false);
+      },
+      () => {
+        setIsListening(false);
+      }
+    );
+  };
+
+  const handleSpeakMessage = (text: string) => {
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+      return;
+    }
+    speakText(
+      text,
+      settings.selectedVoiceId,
+      () => setIsSpeaking(true),
+      () => setIsSpeaking(false)
+    );
+  };
+
+  return (
+    <div className="app-shell">
+      <div
+        className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+
+      {/* Collapsible Sidebar — Conversations + Settings at bottom */}
+      <aside
+        className={`sidebar ${sidebarOpen ? 'open' : ''} ${
+          sidebarCollapsed ? 'collapsed' : ''
+        }`}
+      >
+        <div className="brand-header">
+          <GlowingOrb size={38} speaking={isSpeaking} />
+          <div>
+            <div className="brand-title">Synara</div>
+            <div className="brand-subtitle">Your AI Companion</div>
+          </div>
+
+          <button
+            className="icon-btn soft desktop-only"
+            onClick={() => setSidebarCollapsed(true)}
+            style={{ marginLeft: 'auto', width: 32, height: 32 }}
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+          >
+            <PanelLeftClose size={16} />
+          </button>
+
+          <button
+            className="icon-btn soft mobile-only"
+            onClick={() => setSidebarOpen(false)}
+            style={{ marginLeft: 'auto', width: 32, height: 32 }}
+            aria-label="Close menu"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <button className="new-chat-btn" onClick={handleNewThread}>
+          <Plus size={16} />
+          New conversation
+        </button>
+
+        <div className="sidebar-threads">
+          <span className="section-label">Conversations</span>
+          {threads.map((t) => {
+            const isActive = activeTab === 'chat' && t.id === activeThread.id;
+            const isEditing = editingThreadId === t.id;
+
+            return (
+              <div
+                key={t.id}
+                className={`thread-item ${isActive ? 'active' : ''}`}
+              >
+                {isEditing ? (
+                  <>
+                    <input
+                      className="thread-rename-input"
+                      value={editingTitle}
+                      onChange={(e) => setEditingTitle(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleCommitRename();
+                        if (e.key === 'Escape') setEditingThreadId(null);
+                      }}
+                      autoFocus
+                    />
+                    <button
+                      className="thread-action-btn"
+                      onClick={handleCommitRename}
+                      title="Save name"
+                      aria-label="Save conversation name"
+                    >
+                      <Check size={14} />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      className="thread-select-btn"
+                      onClick={() => {
+                        setActiveThreadId(t.id);
+                        setActiveTab('chat');
+                        setSidebarOpen(false);
+                      }}
+                    >
+                      <MessageCircle
+                        size={14}
+                        style={{ flexShrink: 0, opacity: 0.65 }}
+                      />
+                      <span className="thread-title-text">{t.title}</span>
+                    </button>
+                    <div className="thread-actions">
+                      <button
+                        className="thread-action-btn"
+                        onClick={() => handleStartRename(t)}
+                        title="Rename conversation"
+                        aria-label="Rename conversation"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        className="thread-action-btn danger"
+                        onClick={() => handleDeleteThread(t.id)}
+                        title="Delete conversation"
+                        aria-label="Delete conversation"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="sidebar-footer">
+          <button
+            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveTab('settings');
+              setSidebarOpen(false);
+            }}
+          >
+            <Settings size={18} />
+            Settings
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="main-area">
+        <header className="top-bar">
+          <div className="top-bar-left">
+            {sidebarCollapsed && (
+              <button
+                className="icon-btn soft desktop-only"
+                onClick={() => setSidebarCollapsed(false)}
+                title="Expand sidebar"
+                aria-label="Expand sidebar"
+                style={{ width: 36, height: 36 }}
+              >
+                <PanelLeftOpen size={17} />
+              </button>
+            )}
+
+            <button
+              className="icon-btn soft mobile-only"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              style={{ width: 36, height: 36 }}
+            >
+              <Menu size={17} />
+            </button>
+
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontWeight: 500,
+                  fontSize: '0.96rem',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {activeTab === 'chat' ? activeThread.title : 'Settings'}
+              </div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                {activeTab === 'chat'
+                  ? `Synara · ${activeVoice.name}`
+                  : 'Voices, Memories, Reflections & Preferences'}
+              </div>
+            </div>
+          </div>
+
+          {installPrompt && (
+            <button className="pill-btn" onClick={handleInstallApp}>
+              <Download size={14} />
+              Install App
+            </button>
+          )}
+        </header>
+
+        {activeTab === 'chat' && (
+          <>
+            <div
+              className={`chat-scroll ${isWelcomeScreen ? 'welcome-mode' : ''}`}
+            >
+              <div className="chat-container">
+                {isWelcomeScreen ? (
+                  <div className="welcome-hero">
+                    <GlowingOrb size={78} speaking={isSpeaking} />
+                    <h1 className="welcome-title">
+                      Glad you're here. What's on your mind today?
+                    </h1>
+                    <p className="welcome-copy">
+                      A calm, thoughtful space for open conversation—whether you're
+                      sorting through a busy day, exploring a new idea, or simply
+                      looking for genuine company.
+                    </p>
+                    <div className="starter-grid">
+                      {STARTER_PROMPTS.map((prompt) => (
+                        <button
+                          key={prompt}
+                          className="starter-chip"
+                          onClick={() => sendMessage(prompt)}
+                        >
+                          {prompt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  activeThread.messages.map((msg) => (
+                    <div key={msg.id} className={`msg-row ${msg.role}`}>
+                      <div className="msg-bubble">{msg.content}</div>
+
+                      {msg.role === 'user' &&
+                        msg.memoryCandidate &&
+                        !msg.memoryCandidate.dismissed && (
+                          <div className="memory-prompt-card">
+                            <span>
+                              <strong>Remember this?</strong>{' '}
+                              {msg.memoryCandidate.title}
+                            </span>
+                            {msg.memoryCandidate.saved ? (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                  color: 'var(--accent-hover)',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                <Check size={14} /> Saved
+                              </span>
+                            ) : (
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                <button
+                                  className="pill-btn active"
+                                  style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                                  onClick={() => handleApproveCandidate(msg.id)}
+                                >
+                                  Remember
+                                </button>
+                                <button
+                                  className="pill-btn"
+                                  style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                                  onClick={() => handleDismissCandidate(msg.id)}
+                                >
+                                  Skip
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                      {msg.role === 'assistant' && (
+                        <div className="msg-meta">
+                          <button
+                            className="pill-btn"
+                            style={{ padding: '3px 10px', fontSize: '0.74rem' }}
+                            onClick={() => handleSpeakMessage(msg.content)}
+                          >
+                            <Volume2 size={12} />
+                            {isSpeaking ? 'Stop' : `Listen (${activeVoice.name})`}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+
+                {isThinking && (
+                  <div className="msg-row assistant">
+                    <div className="msg-bubble" style={{ color: 'var(--text-muted)' }}>
+                      Thinking...
+                    </div>
+                  </div>
+                )}
+
+                <div ref={chatEndRef} />
+              </div>
+            </div>
+
+            <div className="composer-wrap">
+              {voiceBannerMsg && (
+                <div
+                  style={{
+                    maxWidth: 760,
+                    margin: '0 auto 8px',
+                    fontSize: '0.8rem',
+                    color: 'var(--accent-hover)',
+                    textAlign: 'center',
+                  }}
+                >
+                  {voiceBannerMsg}
+                </div>
+              )}
+
+              <div className="composer-box">
+                <textarea
+                  className="composer-input"
+                  rows={1}
+                  placeholder="Share whatever is on your mind..."
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      sendMessage();
+                    }
+                  }}
+                />
+
+                {/* Right corner: Spoken replies toggle (AudioLines) + Morphing Voice <-> Send */}
+                <button
+                  className={`icon-btn ${
+                    settings.autoSpeakReplies ? 'voice-active' : 'soft'
+                  }`}
+                  onClick={() => {
+                    if (isSpeaking) stopSpeaking();
+                    handleUpdateSettings({
+                      autoSpeakReplies: !settings.autoSpeakReplies,
+                    });
+                  }}
+                  title={
+                    settings.autoSpeakReplies
+                      ? 'Spoken replies on'
+                      : 'Enable spoken replies'
+                  }
+                  aria-label="Toggle spoken replies"
+                >
+                  <AudioLines size={17} />
+                </button>
+
+                <button
+                  className={`morph-action-btn ${
+                    hasText
+                      ? 'mode-send'
+                      : isListening
+                      ? 'mode-listening'
+                      : 'mode-voice'
+                  }`}
+                  onClick={() => {
+                    if (hasText) {
+                      sendMessage();
+                    } else {
+                      toggleVoiceInput();
+                    }
+                  }}
+                  disabled={isThinking}
+                  aria-label={hasText ? 'Send message' : 'Speak'}
+                  title={hasText ? 'Send message' : 'Speak instead of typing'}
+                >
+                  <span
+                    className={`morph-icon ${
+                      hasText ? 'hidden-voice' : 'visible'
+                    }`}
+                  >
+                    {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+                  </span>
+                  <span
+                    className={`morph-icon ${
+                      hasText ? 'visible' : 'hidden-send'
+                    }`}
+                  >
+                    <Send size={17} />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsPanel
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+            memories={memories}
+            onAddMemory={(title, content, category) =>
+              handleSaveMemory(title, content, category)
+            }
+            onToggleMemoryActive={(id) =>
+              setMemories((prev) =>
+                prev.map((m) =>
+                  m.id === id
+                    ? { ...m, active: !m.active, updatedAt: new Date().toISOString() }
+                    : m
+                )
+              )
+            }
+            onApproveMemory={(id) =>
+              setMemories((prev) =>
+                prev.map((m) => (m.id === id ? { ...m, approved: true } : m))
+              )
+            }
+            onDeleteMemory={(id) =>
+              setMemories((prev) => prev.filter((m) => m.id !== id))
+            }
+            insights={reflectionInsights}
+            totalUserMessages={allMessages.filter((m) => m.role === 'user').length}
+            onExplorePrompt={(prompt) => {
+              setActiveTab('chat');
+              setDraft(prompt);
+            }}
+            onStartVoiceChat={() => {
+              handleUpdateSettings({ autoSpeakReplies: true });
+              setActiveTab('chat');
+            }}
+          />
+        )}
+
+        {/* Mobile / Tablet Bottom Navigation */}
+        <nav className="mobile-nav" aria-label="Primary navigation">
+          <button
+            className={`mobile-nav-btn ${activeTab === 'chat' ? 'active' : ''}`}
+            onClick={() => setActiveTab('chat')}
+          >
+            <MessageCircle size={19} />
+            Conversations
+          </button>
+          <button
+            className={`mobile-nav-btn ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('settings')}
+          >
+            <Settings size={19} />
+            Settings
+          </button>
+        </nav>
+      </main>
+    </div>
+  );
+}
+
+export default App;
