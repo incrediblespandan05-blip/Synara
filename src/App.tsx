@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AudioLines,
   Check,
-  Download,
   Menu,
   MessageCircle,
   Mic,
@@ -43,11 +42,6 @@ import {
 } from './types/companion';
 
 type ActiveTab = 'chat' | 'settings';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 const STORAGE_KEYS = {
   threads: 'synara_threads_v1',
@@ -128,9 +122,6 @@ export function App() {
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voiceBannerMsg, setVoiceBannerMsg] = useState<string | null>(null);
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(
-    null
-  );
 
   const recognitionRef = useRef<SpeechRecognitionHandle | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -157,15 +148,6 @@ export function App() {
 
   const hasText = draft.trim().length > 0;
   const isWelcomeScreen = activeThread.messages.length === 0;
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
 
   useEffect(() => {
     try {
@@ -196,15 +178,6 @@ export function App() {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [activeThread.messages.length, isThinking, isWelcomeScreen]);
-
-  const handleInstallApp = async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const result = await installPrompt.userChoice;
-    if (result.outcome === 'accepted') {
-      setInstallPrompt(null);
-    }
-  };
 
   const handleUpdateSettings = (next: Partial<LLMSettings>) => {
     setSettings((prev) => ({ ...prev, ...next }));
@@ -634,13 +607,6 @@ export function App() {
               </div>
             </div>
           </div>
-
-          {installPrompt && (
-            <button className="pill-btn" onClick={handleInstallApp}>
-              <Download size={14} />
-              Install App
-            </button>
-          )}
         </header>
 
         {activeTab === 'chat' && (
@@ -873,24 +839,6 @@ export function App() {
             }}
           />
         )}
-
-        {/* Mobile / Tablet Bottom Navigation */}
-        <nav className="mobile-nav" aria-label="Primary navigation">
-          <button
-            className={`mobile-nav-btn ${activeTab === 'chat' ? 'active' : ''}`}
-            onClick={() => setActiveTab('chat')}
-          >
-            <MessageCircle size={19} />
-            Conversations
-          </button>
-          <button
-            className={`mobile-nav-btn ${activeTab === 'settings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('settings')}
-          >
-            <Settings size={19} />
-            Settings
-          </button>
-        </nav>
       </main>
     </div>
   );

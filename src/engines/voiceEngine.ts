@@ -1,200 +1,258 @@
 import { VoiceProfile } from '../types/companion';
 
 export const VOICE_PROFILES: VoiceProfile[] = [
-  // 8 Female Voices
+  // 8 Female Voices — Natural, Professional English Accents
   {
     id: 'f-clara',
     name: 'Clara',
     gender: 'female',
-    roleTitle: 'Warm & Grounded',
-    warmthTag: 'Gentle Listener',
-    description: 'Soft, unhurried cadence that feels like a calm late-afternoon chat.',
-    pitch: 1.06,
-    rate: 0.94,
-    preferredVoiceKeywords: ['aria', 'jenny', 'samantha', 'female', 'natural'],
-    sampleLine: "Hey, take your time. I'm right here, and there's no rush at all.",
-  },
-  {
-    id: 'f-maya',
-    name: 'Maya',
-    gender: 'female',
-    roleTitle: 'Bright & Encouraging',
-    warmthTag: 'Upbeat Friend',
-    description: 'Friendly, expressive tone that brings gentle warmth without being overwhelming.',
-    pitch: 1.14,
-    rate: 1.02,
-    preferredVoiceKeywords: ['sara', 'ava', 'emma', 'google us english', 'zira'],
-    sampleLine: "I'm really glad you told me that. Even small steps count for a lot.",
+    roleTitle: 'British English · Calm & Poised',
+    warmthTag: 'UK Warmth',
+    description: 'Clear, unhurried British cadence with natural warmth and composure.',
+    pitch: 1.0,
+    rate: 0.96,
+    preferredVoiceKeywords: [
+      'sonia',
+      'libby',
+      'google uk english female',
+      'serena',
+      'kate',
+      'en-gb',
+      'natural',
+    ],
+    sampleLine:
+      'Take your time. There is no need to rush through what is on your mind.',
   },
   {
     id: 'f-elena',
     name: 'Elena',
     gender: 'female',
-    roleTitle: 'Thoughtful & Poised',
-    warmthTag: 'Reflective Guide',
-    description: 'Clear, steady, and reassuring—great for untangling noisy thoughts.',
+    roleTitle: 'Modern RP · Thoughtful',
+    warmthTag: 'Articulate',
+    description: 'Measured, articulate London English suited for reflective conversation.',
     pitch: 0.98,
-    rate: 0.92,
-    preferredVoiceKeywords: ['sonia', 'libby', 'karen', 'victoria', 'uk english female'],
-    sampleLine: "Let's slow down for a moment and look at just one piece at a time.",
+    rate: 0.95,
+    preferredVoiceKeywords: [
+      'libby',
+      'sonia',
+      'hazel',
+      'google uk english female',
+      'en-gb',
+    ],
+    sampleLine:
+      'Let us look at one piece at a time so everything feels a little clearer.',
+  },
+  {
+    id: 'f-maya',
+    name: 'Maya',
+    gender: 'female',
+    roleTitle: 'North American · Warm & Clear',
+    warmthTag: 'Encouraging',
+    description: 'Natural, conversational American English with steady, genuine warmth.',
+    pitch: 1.02,
+    rate: 0.98,
+    preferredVoiceKeywords: [
+      'aria',
+      'ava',
+      'jenny',
+      'samantha',
+      'google us english',
+      'natural',
+    ],
+    sampleLine:
+      'I appreciate you sharing that openly. Even quiet progress is still progress.',
   },
   {
     id: 'f-nora',
     name: 'Nora',
     gender: 'female',
-    roleTitle: 'Cozy & Reassuring',
-    warmthTag: 'Safe Space',
-    description: 'Mellow, comforting voice designed to ease social tension.',
-    pitch: 0.95,
-    rate: 0.89,
-    preferredVoiceKeywords: ['moira', 'fiona', 'hazel', 'susan', 'female'],
-    sampleLine: "You don't have to pretend everything's fine when you're talking with me.",
+    roleTitle: 'Irish English · Gentle',
+    warmthTag: 'Reassuring',
+    description: 'Soft, melodic Irish-English tone that eases tension effortlessly.',
+    pitch: 0.97,
+    rate: 0.94,
+    preferredVoiceKeywords: ['emily', 'moira', 'en-ie', 'fiona', 'en-gb'],
+    sampleLine:
+      'You do not have to filter your thoughts here; speak however feels natural.',
   },
   {
     id: 'f-aria',
     name: 'Aria',
     gender: 'female',
-    roleTitle: 'Light & Curious',
-    warmthTag: 'Easygoing',
-    description: 'Conversational and natural—ideal for casual everyday check-ins.',
-    pitch: 1.12,
-    rate: 1.0,
-    preferredVoiceKeywords: ['jenny', 'michelle', 'google', 'female'],
-    sampleLine: "Tell me whatever's on your mind—no structure needed.",
+    roleTitle: 'Australian English · Easygoing',
+    warmthTag: 'Conversational',
+    description: 'Relaxed, approachable Australian English for everyday conversation.',
+    pitch: 1.01,
+    rate: 0.99,
+    preferredVoiceKeywords: ['natasha', 'karen', 'catherine', 'en-au', 'natural'],
+    sampleLine:
+      'We can talk about something specific, or simply wander through your day.',
   },
   {
     id: 'f-sienna',
     name: 'Sienna',
     gender: 'female',
-    roleTitle: 'Empathetic & Steady',
-    warmthTag: 'Deep Empathy',
-    description: 'Rich, calm vocal tone that sits comfortably with heavy feelings.',
-    pitch: 0.92,
-    rate: 0.91,
-    preferredVoiceKeywords: ['tessa', 'serena', 'kate', 'female'],
-    sampleLine: "That sounds genuinely exhausting to carry around all day.",
+    roleTitle: 'British English · Grounded',
+    warmthTag: 'Composed',
+    description: 'Rich, steady British tone that holds space calmly without rushing.',
+    pitch: 0.95,
+    rate: 0.94,
+    preferredVoiceKeywords: ['maisie', 'sonia', 'kate', 'martha', 'en-gb'],
+    sampleLine:
+      'Carrying that quietly around other people can be genuinely exhausting.',
   },
   {
     id: 'f-iris',
     name: 'Iris',
     gender: 'female',
-    roleTitle: 'Crisp & Supportive',
-    warmthTag: 'Clarity Coach',
-    description: 'Articulate and encouraging, helping you spot your own progress.',
-    pitch: 1.04,
-    rate: 0.98,
-    preferredVoiceKeywords: ['clara', 'ana', 'veena', 'female'],
-    sampleLine: "Notice how clearly you just explained what you were feeling.",
+    roleTitle: 'Canadian English · Crisp',
+    warmthTag: 'Clarifying',
+    description: 'Clean, attentive pacing that helps untangle complex thoughts.',
+    pitch: 1.0,
+    rate: 0.97,
+    preferredVoiceKeywords: ['clara', 'emma', 'jenny', 'en-ca', 'natural'],
+    sampleLine:
+      'Notice how clearly you just articulated what has been weighing on you.',
   },
   {
     id: 'f-lyra',
     name: 'Lyra',
     gender: 'female',
-    roleTitle: 'Soft & Dreamy',
-    warmthTag: 'Evening Calm',
-    description: 'Airy, soothing pace tailored for winding down after school or work.',
-    pitch: 1.08,
-    rate: 0.87,
-    preferredVoiceKeywords: ['allison', 'samantha', 'zira', 'female'],
-    sampleLine: "Today is behind you now. Let's just breathe and let it settle.",
+    roleTitle: 'British English · Evening Calm',
+    warmthTag: 'Soothing',
+    description: 'Gentle, unhurried British delivery ideal for winding down.',
+    pitch: 0.99,
+    rate: 0.92,
+    preferredVoiceKeywords: ['serena', 'libby', 'sonia', 'en-gb', 'natural'],
+    sampleLine:
+      'The day is behind you now. Let your thoughts settle at their own pace.',
   },
 
-  // 8 Male Voices
-  {
-    id: 'm-liam',
-    name: 'Liam',
-    gender: 'male',
-    roleTitle: 'Warm & Brotherly',
-    warmthTag: 'Steady Friend',
-    description: 'Relaxed, approachable voice that feels like talking to a trusted older brother.',
-    pitch: 0.92,
-    rate: 0.96,
-    preferredVoiceKeywords: ['guy', 'andrew', 'daniel', 'male', 'natural'],
-    sampleLine: "Hey, I hear you. You don't have to figure it all out by yourself.",
-  },
+  // 8 Male Voices — Natural, Professional English Accents
   {
     id: 'm-julian',
     name: 'Julian',
     gender: 'male',
-    roleTitle: 'Calm & Grounded',
-    warmthTag: 'Quiet Anchor',
-    description: 'Low, unhurried cadence that helps quiet down overwhelm.',
-    pitch: 0.84,
-    rate: 0.9,
-    preferredVoiceKeywords: ['christopher', 'ryan', 'oliver', 'uk english male'],
-    sampleLine: "Take a breath. Whatever happened today, we can unpack it slowly.",
+    roleTitle: 'British English · Composed',
+    warmthTag: 'UK Grounded',
+    description: 'Warm, articulate British English with a calm, reassuring cadence.',
+    pitch: 0.96,
+    rate: 0.95,
+    preferredVoiceKeywords: [
+      'ryan',
+      'oliver',
+      'google uk english male',
+      'arthur',
+      'daniel',
+      'en-gb',
+      'natural',
+    ],
+    sampleLine:
+      'Take a breath. Whatever today brought, we can unpack it calmly together.',
+  },
+  {
+    id: 'm-oliver',
+    name: 'Owen',
+    gender: 'male',
+    roleTitle: 'Modern RP · Thoughtful',
+    warmthTag: 'Perspective',
+    description: 'Balanced London English suited for clear, honest reflection.',
+    pitch: 0.95,
+    rate: 0.96,
+    preferredVoiceKeywords: [
+      'thomas',
+      'george',
+      'google uk english male',
+      'daniel',
+      'en-gb',
+    ],
+    sampleLine:
+      'It sounds as though you are beginning to notice what drains your energy.',
+  },
+  {
+    id: 'm-liam',
+    name: 'Liam',
+    gender: 'male',
+    roleTitle: 'North American · Warm',
+    warmthTag: 'Steady Friend',
+    description: 'Approachable, natural American English without stiffness.',
+    pitch: 0.97,
+    rate: 0.98,
+    preferredVoiceKeywords: [
+      'andrew',
+      'guy',
+      'brian',
+      'christopher',
+      'natural',
+      'en-us',
+    ],
+    sampleLine:
+      'I hear you. You do not have to work through all of this on your own.',
   },
   {
     id: 'm-theo',
     name: 'Theo',
     gender: 'male',
-    roleTitle: 'Friendly & Candid',
-    warmthTag: 'Real Talk',
-    description: 'Natural, conversational tone—never stiff, robotic, or preachy.',
+    roleTitle: 'British English · Candid',
+    warmthTag: 'Natural',
+    description: 'Conversational, understated British voice—never scripted or stiff.',
     pitch: 0.98,
-    rate: 1.01,
-    preferredVoiceKeywords: ['brian', 'eric', 'mark', 'david', 'male'],
-    sampleLine: "Honestly, feeling lonely in a crowded hallway is super real.",
+    rate: 0.99,
+    preferredVoiceKeywords: ['ryan', 'alfie', 'daniel', 'en-gb', 'natural'],
+    sampleLine:
+      'Feeling disconnected in a crowded room is a very real kind of quiet.',
   },
   {
     id: 'm-noah',
     name: 'Noah',
     gender: 'male',
-    roleTitle: 'Gentle & Attentive',
-    warmthTag: 'Soft Listener',
-    description: 'Patient, soft-spoken delivery that leaves plenty of room for you.',
-    pitch: 0.9,
-    rate: 0.89,
-    preferredVoiceKeywords: ['steffan', 'alex', 'tom', 'male'],
-    sampleLine: "I'm listening. Say it however it comes out.",
+    roleTitle: 'Irish English · Attentive',
+    warmthTag: 'Patient',
+    description: 'Soft-spoken, patient Irish-English tone that leaves room to think.',
+    pitch: 0.96,
+    rate: 0.93,
+    preferredVoiceKeywords: ['connor', 'en-ie', 'daniel', 'en-gb'],
+    sampleLine:
+      'I am listening. Say it however it comes to mind.',
   },
   {
     id: 'm-marcus',
     name: 'Marcus',
     gender: 'male',
-    roleTitle: 'Confident & Kind',
-    warmthTag: 'Encourager',
-    description: 'Warm baritone that gently nudges you to believe in your own voice.',
-    pitch: 0.82,
-    rate: 0.95,
-    preferredVoiceKeywords: ['roger', 'george', 'aaron', 'male'],
-    sampleLine: "You showed up and tried today—don't underestimate how much courage that takes.",
+    roleTitle: 'Australian English · Steady',
+    warmthTag: 'Encouraging',
+    description: 'Warm, grounded Australian English with quiet confidence.',
+    pitch: 0.94,
+    rate: 0.96,
+    preferredVoiceKeywords: ['william', 'lee', 'en-au', 'natural'],
+    sampleLine:
+      'Showing up and speaking honestly takes more courage than people realize.',
   },
   {
     id: 'm-leo',
     name: 'Leo',
     gender: 'male',
-    roleTitle: 'Light & Optimistic',
-    warmthTag: 'Warm Spark',
-    description: 'Easy, upbeat energy for lighter chats and celebrating small wins.',
-    pitch: 1.02,
-    rate: 1.03,
-    preferredVoiceKeywords: ['jacob', 'tony', 'fred', 'male'],
-    sampleLine: "That's awesome! Tell me how it felt when you actually went for it.",
-  },
-  {
-    id: 'm-owen',
-    name: 'Owen',
-    gender: 'male',
-    roleTitle: 'Thoughtful & Clear',
-    warmthTag: 'Perspective',
-    description: 'Balanced, articulate voice for reflecting on patterns and growth.',
-    pitch: 0.88,
-    rate: 0.94,
-    preferredVoiceKeywords: ['arthur', 'simon', 'mark', 'male'],
-    sampleLine: "It sounds like you're starting to notice what drains you and what helps.",
+    roleTitle: 'North American · Light',
+    warmthTag: 'Conversational',
+    description: 'Easy, clear American English for lighter chats and small wins.',
+    pitch: 1.0,
+    rate: 1.0,
+    preferredVoiceKeywords: ['eric', 'steffan', 'jacob', 'natural', 'en-us'],
+    sampleLine:
+      'That sounds like a genuine step forward. How did it feel afterward?',
   },
   {
     id: 'm-ethan',
     name: 'Ethan',
     gender: 'male',
-    roleTitle: 'Chill & Present',
+    roleTitle: 'Canadian English · Relaxed',
     warmthTag: 'Low-Pressure',
-    description: 'Casual, laid-back voice for when you just want someone around.',
-    pitch: 0.94,
+    description: 'Calm, unforced Canadian English for easy everyday company.',
+    pitch: 0.97,
     rate: 0.97,
-    preferredVoiceKeywords: ['davis', 'jason', 'daniel', 'male'],
-    sampleLine: "No big agenda—just glad we're hanging out for a bit.",
+    preferredVoiceKeywords: ['liam', 'andrew', 'en-ca', 'natural'],
+    sampleLine:
+      'No big agenda—just glad to spend a few quiet minutes talking with you.',
   },
 ];
 
@@ -202,22 +260,49 @@ export function getVoiceProfile(id: string): VoiceProfile {
   return VOICE_PROFILES.find((v) => v.id === id) ?? VOICE_PROFILES[0];
 }
 
+function scoreSystemVoice(
+  sysVoice: SpeechSynthesisVoice,
+  profile: VoiceProfile
+): number {
+  const name = sysVoice.name.toLowerCase();
+  const lang = sysVoice.lang.toLowerCase();
+  let score = 0;
+
+  if (!lang.startsWith('en')) return -100;
+
+  // Strongly prefer modern neural/natural/online voices over legacy robotic SAPI voices
+  if (name.includes('natural') || name.includes('online')) score += 40;
+  if (name.includes('google')) score += 25;
+  if (name.includes('enhanced') || name.includes('premium')) score += 20;
+
+  // Match gender/accent keywords
+  profile.preferredVoiceKeywords.forEach((kw, idx) => {
+    if (name.includes(kw) || lang.includes(kw)) {
+      score += 30 - idx * 2;
+    }
+  });
+
+  // Penalize opposite gender common system voices
+  if (profile.gender === 'female') {
+    if (/\b(david|mark|george|daniel|guy|ryan|andrew)\b/.test(name)) score -= 25;
+  } else {
+    if (/\b(zira|hazel|susan|aria|jenny|sonia|libby|samantha)\b/.test(name)) score -= 25;
+  }
+
+  return score;
+}
+
 function pickBestSystemVoice(
   profile: VoiceProfile,
   available: SpeechSynthesisVoice[]
 ): SpeechSynthesisVoice | null {
   if (available.length === 0) return null;
-  const englishVoices = available.filter((v) => v.lang.toLowerCase().startsWith('en'));
-  const pool = englishVoices.length > 0 ? englishVoices : available;
 
-  for (const kw of profile.preferredVoiceKeywords) {
-    const match = pool.find((v) => v.name.toLowerCase().includes(kw));
-    if (match) return match;
-  }
+  const ranked = [...available]
+    .map((v) => ({ v, score: scoreSystemVoice(v, profile) }))
+    .sort((a, b) => b.score - a.score);
 
-  // Fallback by gender index spread so different profiles still get distinct voices if available
-  const idx = VOICE_PROFILES.findIndex((p) => p.id === profile.id);
-  return pool[Math.abs(idx) % pool.length] ?? pool[0];
+  return ranked[0]?.v ?? available[0];
 }
 
 export function speakText(
@@ -234,21 +319,37 @@ export function speakText(
   window.speechSynthesis.cancel();
   const profile = getVoiceProfile(voiceId);
   const cleanText = text.replace(/\*\*/g, '').replace(/\[(.*?)\]\(.*?\)/g, '$1');
-  const utterance = new SpeechSynthesisUtterance(cleanText);
 
-  const voices = window.speechSynthesis.getVoices();
-  const matched = pickBestSystemVoice(profile, voices);
-  if (matched) utterance.voice = matched;
+  const runSpeak = () => {
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    const voices = window.speechSynthesis.getVoices();
+    const matched = pickBestSystemVoice(profile, voices);
+    if (matched) {
+      utterance.voice = matched;
+      utterance.lang = matched.lang;
+    } else {
+      utterance.lang = 'en-GB';
+    }
 
-  utterance.pitch = profile.pitch;
-  utterance.rate = profile.rate;
-  utterance.volume = 0.95;
+    utterance.pitch = profile.pitch;
+    utterance.rate = profile.rate;
+    utterance.volume = 0.95;
 
-  utterance.onstart = () => onStart?.();
-  utterance.onend = () => onEnd?.();
-  utterance.onerror = () => onEnd?.();
+    utterance.onstart = () => onStart?.();
+    utterance.onend = () => onEnd?.();
+    utterance.onerror = () => onEnd?.();
 
-  window.speechSynthesis.speak(utterance);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  if (window.speechSynthesis.getVoices().length === 0) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.onvoiceschanged = null;
+      runSpeak();
+    };
+  } else {
+    runSpeak();
+  }
 }
 
 export function stopSpeaking(): void {
@@ -268,19 +369,25 @@ export function startListening(
 ): SpeechRecognitionHandle | null {
   if (typeof window === 'undefined') return null;
   const SpeechRec =
-    (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
-      .SpeechRecognition ||
+    (
+      window as unknown as {
+        SpeechRecognition?: new () => unknown;
+        webkitSpeechRecognition?: new () => unknown;
+      }
+    ).SpeechRecognition ||
     (window as unknown as { webkitSpeechRecognition?: new () => unknown })
       .webkitSpeechRecognition;
 
   if (!SpeechRec) {
-    onError('Voice input is not supported in this browser. You can still type freely or use voice playback!');
+    onError(
+      'Voice input is not supported in this browser. You can still type freely or use voice playback.'
+    );
     return null;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognition = new SpeechRec() as any;
-  recognition.lang = 'en-US';
+  recognition.lang = 'en-GB';
   recognition.interimResults = true;
   recognition.continuous = false;
 
@@ -297,7 +404,11 @@ export function startListening(
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   recognition.onerror = (event: any) => {
-    onError(event?.error === 'not-allowed' ? 'Microphone permission was denied.' : 'Could not hear audio clearly.');
+    onError(
+      event?.error === 'not-allowed'
+        ? 'Microphone permission was denied.'
+        : 'Could not hear audio clearly.'
+    );
   };
 
   recognition.onend = () => onEnd();
