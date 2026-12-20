@@ -558,10 +558,16 @@ h3,
   font-family: var(--font-sans);
   font-size: 0.945rem;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--text-primary);
   max-height: 130px;
-  padding: 7px 4px;
+  padding: 8px 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.composer-input::-webkit-scrollbar {
+  display: none;
 }
 
 .composer-input::placeholder {
