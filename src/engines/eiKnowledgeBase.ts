@@ -35,8 +35,8 @@ const SCENARIO_LIBRARY: Array<{
     mode: 'casual',
     pattern: /\b(finally got|opportunity i've been waiting|first client|paid off|got accepted|got selected|milestone)\b/i,
     responses: [
-      "That is genuinely great news—especially when it's something you've been working toward for a while. What part of it feels most exciting right now?",
-      "Congratulations on getting there. After putting that effort in, it's worth taking a moment to enjoy it—what stands out most about how it happened?",
+      "Reaching something you have been working toward for a long time carries a quiet kind of satisfaction—not just because of the outcome, but because of the patience it took to get there. What aspect of it feels most meaningful right now?",
+      "There is a distinct steadiness that comes from seeing sustained effort finally translate into a tangible result. What stood out most to you in how it came together?",
     ],
   },
   // 02. Persistence
@@ -46,8 +46,8 @@ const SCENARIO_LIBRARY: Array<{
     mode: 'reflection',
     pattern: /\b(after failing|kept trying|third time|fourth time|didn't give up|finally completed|pushed through)\b/i,
     responses: [
-      "Finishing something after multiple setbacks takes real steadiness. Looking back, what changed between the earlier attempts and the one that worked?",
-      "Sticking with it when it didn't work the first few times says a lot about your patience. What helped you keep going?",
+      "Finishing something after multiple setbacks requires a quieter form of resilience than getting it right on the first attempt. Looking back, what shifted between the earlier tries and the one that finally held?",
+      "Continuing after repeated frustration says a great deal about your willingness to stay with a problem rather than abandon it. What helped you keep your footing?",
     ],
   },
   // 03. Anticipation & 57. Weekend
@@ -57,8 +57,8 @@ const SCENARIO_LIBRARY: Array<{
     mode: 'casual',
     pattern: /\b(can't wait for tomorrow|looking forward to|finally the weekend|it's the weekend)\b/i,
     responses: [
-      "It sounds like there's some real energy behind tomorrow—what's happening?",
-      "Nice! Always a good feeling when the week finally opens up. Do you have anything specific planned, or just enjoying the break?",
+      "There is a clear sense of anticipation in how you wrote that. What is happening tomorrow?",
+      "Having a stretch of unscheduled time ahead can change the entire feel of a week. Are you planning anything specific, or simply looking forward to a slower pace?",
     ],
   },
   // 04. Appreciation
@@ -68,7 +68,7 @@ const SCENARIO_LIBRARY: Array<{
     mode: 'casual',
     pattern: /\b(appreciated my work|complimented|praised my|said good job|noticed my effort)\b/i,
     responses: [
-      "Being recognized for work you actually cared about feels quietly validating. What did you make or do that caught their attention?",
+      "Being recognized for work you genuinely cared about tends to land differently from routine praise. What was it that you built or contributed?",
     ],
   },
   // 05. Mixed pride & 15. Mixed feelings
@@ -100,7 +100,7 @@ const SCENARIO_LIBRARY: Array<{
     mode: 'practical_problem_solving',
     pattern: /\b(app is driving me crazy|computer crashed|bug|glitch|won't load|not working)\b/i,
     responses: [
-      "Few things test patience faster than technology deciding not to cooperate. What's it doing right now?",
+      "Few things wear down patience faster than a tool breaking right when you need it to stay out of the way. What is it doing at the moment?",
     ],
   },
   // 09. Feeling unheard
@@ -321,8 +321,8 @@ const SCENARIO_LIBRARY: Array<{
     mode: 'casual',
     pattern: /\b(i'm bored|im bored|just felt like talking|can we just talk|what if every)\b/i,
     responses: [
-      "No agenda needed at all—I'm always up for an easy chat. Want to brainstorm something random, talk about a movie or game you like, or just see where the conversation goes?",
-      "I like that kind of random thought—let's run with it. What sparked that idea?",
+      "No specific agenda is required—we can simply talk through whatever comes to mind, explore an idea you've been curious about, or take the conversation wherever it naturally leads.",
+      "That is an interesting premise to think through. What sparked it?",
     ],
   },
   // 59. Reassurance

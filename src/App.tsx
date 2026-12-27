@@ -185,8 +185,13 @@ export function App() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voiceBannerMsg, setVoiceBannerMsg] = useState<string | null>(null);
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
-  const [typedLength, setTypedLength] = useState(0);
+  const [typedTokens, setTypedTokens] = useState<string[]>([]);
+  const [typedCount, setTypedCount] = useState(0);
   const [namingThreadId, setNamingThreadId] = useState<string | null>(null);
+  const [deleteCandidateThread, setDeleteCandidateThread] =
+    useState<ConversationThread | null>(null);
+  const [deletingThreadId, setDeletingThreadId] = useState<string | null>(null);
+  const [startingPrompt, setStartingPrompt] = useState<string | null>(null);
   const [welcomeGreeting, setWelcomeGreeting] = useState<WelcomeGreeting>(() =>
     getTimeAwareGreeting()
   );
@@ -247,7 +252,7 @@ export function App() {
     if (!isWelcomeScreen) {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [activeThread.messages.length, isThinking, typedLength, isWelcomeScreen]);
+  }, [activeThread.messages.length, isThinking, typedCount, isWelcomeScreen]);
 
   useEffect(() => {
     return () => {
@@ -291,13 +296,12 @@ export function App() {
       window.clearTimeout(typingTimerRef.current);
     }
 
-    // Tokenize into words + whitespace so spacing and line breaks animate naturally
     const tokens = fullText.match(/\S+\s*/g) ?? [fullText];
     let index = 0;
-    let currentLen = 0;
 
     setTypingMessageId(messageId);
-    setTypedLength(0);
+    setTypedTokens(tokens);
+    setTypedCount(0);
 
     const step = () => {
       if (index >= tokens.length) {
@@ -308,8 +312,7 @@ export function App() {
 
       const token = tokens[index];
       index += 1;
-      currentLen += token.length;
-      setTypedLength(currentLen);
+      setTypedCount(index);
 
       const trimmed = token.trimEnd();
       const endsSentence = /[.!?]$/.test(trimmed);
@@ -317,12 +320,12 @@ export function App() {
       const hasNewline = token.includes('\n');
 
       const delay = hasNewline
-        ? 240
+        ? 230
         : endsSentence
-        ? 210
+        ? 195
         : endsClause
-        ? 120
-        : 58;
+        ? 115
+        : 52;
 
       typingTimerRef.current = window.setTimeout(step, delay);
     };
@@ -364,22 +367,40 @@ export function App() {
     setEditingTitle('');
   };
 
-  const handleDeleteThread = (threadId: string) => {
-    setThreads((prev) => {
-      const remaining = prev.filter((t) => t.id !== threadId);
-      if (remaining.length === 0) {
-        const fresh = createEmptyThread();
-        setActiveThreadId(fresh.id);
-        return [fresh];
+  const handleConfirmDeleteThread = () => {
+    if (!deleteCandidateThread) return;
+    const targetId = deleteCandidateThread.id;
+    setDeleteCandidateThread(null);
+    setDeletingThreadId(targetId);
+
+    window.setTimeout(() => {
+      setThreads((prev) => {
+        const remaining = prev.filter((t) => t.id !== targetId);
+        if (remaining.length === 0) {
+          const fresh = createEmptyThread();
+          setActiveThreadId(fresh.id);
+          setWelcomeGreeting(getTimeAwareGreeting());
+          return [fresh];
+        }
+        if (activeThreadId === targetId) {
+          setActiveThreadId(remaining[0].id);
+        }
+        return remaining;
+      });
+      if (editingThreadId === targetId) {
+        setEditingThreadId(null);
       }
-      if (activeThreadId === threadId) {
-        setActiveThreadId(remaining[0].id);
-      }
-      return remaining;
-    });
-    if (editingThreadId === threadId) {
-      setEditingThreadId(null);
-    }
+      setDeletingThreadId(null);
+    }, 280);
+  };
+
+  const handleStarterClick = (prompt: string) => {
+    if (startingPrompt || isThinking) return;
+    setStartingPrompt(prompt);
+    window.setTimeout(() => {
+      setStartingPrompt(null);
+      sendMessage(prompt);
+    }, 300);
   };
 
   const handleSaveMemory = (
@@ -648,7 +669,9 @@ export function App() {
             return (
               <div
                 key={t.id}
-                className={`thread-item ${isActive ? 'active' : ''}`}
+                className={`thread-item ${isActive ? 'active' : ''} ${
+                  deletingThreadId === t.id ? 'deleting' : ''
+                }`}
               >
                 {isEditing ? (
                   <>
@@ -704,7 +727,7 @@ export function App() {
                       </button>
                       <button
                         className="thread-action-btn danger"
-                        onClick={() => handleDeleteThread(t.id)}
+                        onClick={() => setDeleteCandidateThread(t)}
                         title="Delete conversation"
                         aria-label="Delete conversation"
                       >
@@ -786,7 +809,7 @@ export function App() {
             >
               <div className="chat-container">
                 {isWelcomeScreen ? (
-                  <div className="welcome-hero">
+                  <div className={`welcome-hero ${startingPrompt ? 'exiting' : ''}`}>
                     <div className="anim-enter anim-d1">
                       <GlowingOrb size={78} speaking={isSpeaking} />
                     </div>
@@ -800,8 +823,10 @@ export function App() {
                       {STARTER_PROMPTS.map((prompt) => (
                         <button
                           key={prompt}
-                          className="starter-chip"
-                          onClick={() => sendMessage(prompt)}
+                          className={`starter-chip ${
+                            startingPrompt === prompt ? 'selected' : ''
+                          }`}
+                          onClick={() => handleStarterClick(prompt)}
                         >
                           {prompt}
                         </button>
@@ -812,14 +837,23 @@ export function App() {
                   activeThread.messages.map((msg) => {
                     const isCurrentlyTyping =
                       msg.role === 'assistant' && msg.id === typingMessageId;
-                    const visibleContent = isCurrentlyTyping
-                      ? msg.content.slice(0, typedLength)
+                    const completedPrefix = isCurrentlyTyping
+                      ? typedTokens.slice(0, Math.max(0, typedCount - 1)).join('')
                       : msg.content;
+                    const newestToken =
+                      isCurrentlyTyping && typedCount > 0
+                        ? typedTokens[typedCount - 1]
+                        : '';
 
                     return (
                     <div key={msg.id} className={`msg-row ${msg.role}`}>
                       <div className="msg-bubble">
-                        {visibleContent}
+                        {completedPrefix}
+                        {newestToken && (
+                          <span key={typedCount} className="word-fade">
+                            {newestToken}
+                          </span>
+                        )}
                         {isCurrentlyTyping && <span className="typing-cursor" />}
                       </div>
 
@@ -1021,6 +1055,55 @@ export function App() {
           />
         )}
       </main>
+
+      {/* Premium Delete Confirmation Modal */}
+      {deleteCandidateThread && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setDeleteCandidateThread(null)}
+        >
+          <div
+            className="modal-card"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+          >
+            <h3
+              id="delete-modal-title"
+              style={{ margin: 0, fontSize: '1.12rem', fontWeight: 500 }}
+            >
+              Delete conversation?
+            </h3>
+            <p
+              style={{
+                margin: '10px 0 0',
+                fontSize: '0.89rem',
+                lineHeight: 1.6,
+                color: 'var(--text-secondary)',
+              }}
+            >
+              “{deleteCandidateThread.title}” will be permanently removed from
+              this device.
+            </p>
+            <div className="modal-actions">
+              <button
+                className="pill-btn"
+                onClick={() => setDeleteCandidateThread(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn-danger"
+                onClick={handleConfirmDeleteThread}
+              >
+                <Trash2 size={14} />
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
