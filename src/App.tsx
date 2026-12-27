@@ -16,7 +16,10 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { analyzeConversationIntelligence } from './engines/conversationIntelligence';
+import {
+  analyzeConversationIntelligence,
+  generateConversationTitle,
+} from './engines/conversationIntelligence';
 import {
   extractMemoryCandidate,
   retrieveRelevantMemories,
@@ -65,6 +68,89 @@ const STARTER_PROMPTS = [
   'Give me something thoughtful to reflect on today.',
   'Just looking for a calm, easy conversation.',
 ];
+
+interface WelcomeGreeting {
+  title: string;
+  subtitle: string;
+}
+
+function getTimeAwareGreeting(): WelcomeGreeting {
+  const hour = new Date().getHours();
+  const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+
+  if (hour >= 5 && hour < 12) {
+    return pick([
+      {
+        title: 'Good morning! Ready to start today on a bright, calm note?',
+        subtitle:
+          'A fresh day and an open space—whether you want to organize your thoughts, share something exciting, or just ease into the morning.',
+      },
+      {
+        title: 'Good morning—hope today brings you plenty to smile about.',
+        subtitle:
+          'I’m glad you’re here. Tell me what you’re looking forward to today, or anything already on your mind.',
+      },
+      {
+        title: 'Morning! Lovely to see you here today.',
+        subtitle:
+          'No pressure, no checklist—just a warm, thoughtful conversation whenever you’re ready to begin.',
+      },
+    ]);
+  }
+
+  if (hour >= 12 && hour < 17) {
+    return pick([
+      {
+        title: 'Good afternoon! Glad you took a moment to pause and check in.',
+        subtitle:
+          'How is your day unfolding so far? Share a highlight, untangle a thought, or simply take a breather here.',
+      },
+      {
+        title: 'Good afternoon—hope your day has been treating you kindly.',
+        subtitle:
+          'Whether things are moving fast or feeling quiet, this is your space for genuine, unhurried conversation.',
+      },
+      {
+        title: 'Hey, good afternoon! What’s been the best part of your day so far?',
+        subtitle:
+          'Always happy to listen—from big ideas to the small everyday moments worth talking about.',
+      },
+    ]);
+  }
+
+  if (hour >= 17 && hour < 21) {
+    return pick([
+      {
+        title: 'Good evening! Nice to unwind and share whatever is on your mind.',
+        subtitle:
+          'Hope your day had at least one bright moment. Let’s talk through how things went—or wander into something new.',
+      },
+      {
+        title: 'Good evening—glad you stopped by to relax for a bit.',
+        subtitle:
+          'A calm, thoughtful space to reflect on your day, celebrate a small win, or simply enjoy good company.',
+      },
+      {
+        title: 'Evening! How are you feeling as the day winds down?',
+        subtitle:
+          'Say whatever comes naturally—there’s no script here, just an attentive space to be heard.',
+      },
+    ]);
+  }
+
+  return pick([
+    {
+      title: 'Winding down for the night? Really glad you’re here.',
+      subtitle:
+        'A quiet, peaceful space for late-night thoughts, reflections, or a gentle conversation before rest.',
+    },
+    {
+      title: 'Good night—let’s give your mind a calm place to settle.',
+      subtitle:
+        'Whether you’re reflecting on today or thinking about tomorrow, take your time and speak freely.',
+    },
+  ]);
+}
 
 function createEmptyThread(): ConversationThread {
   const now = new Date().toISOString();
@@ -124,6 +210,9 @@ export function App() {
   const [voiceBannerMsg, setVoiceBannerMsg] = useState<string | null>(null);
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const [typedLength, setTypedLength] = useState(0);
+  const [welcomeGreeting, setWelcomeGreeting] = useState<WelcomeGreeting>(() =>
+    getTimeAwareGreeting()
+  );
 
   const recognitionRef = useRef<SpeechRecognitionHandle | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -242,6 +331,7 @@ export function App() {
     const fresh = createEmptyThread();
     setThreads((prev) => [fresh, ...prev]);
     setActiveThreadId(fresh.id);
+    setWelcomeGreeting(getTimeAwareGreeting());
     setActiveTab('chat');
     setSidebarOpen(false);
   };
@@ -381,7 +471,7 @@ export function App() {
     const updatedHistory = [...activeThread.messages, userMsg];
     const nextTitle =
       activeThread.messages.length === 0
-        ? text.slice(0, 34) + (text.length > 34 ? '...' : '')
+        ? generateConversationTitle(text, signal)
         : activeThread.title;
 
     setThreads((prev) =>
@@ -659,14 +749,10 @@ export function App() {
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
+                  color: 'var(--text-secondary)',
                 }}
               >
                 {activeTab === 'chat' ? activeThread.title : 'Settings'}
-              </div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                {activeTab === 'chat'
-                  ? `Synara · ${activeVoice.name}`
-                  : 'Voices, Memories, Reflections & Preferences'}
               </div>
             </div>
           </div>
@@ -680,16 +766,16 @@ export function App() {
               <div className="chat-container">
                 {isWelcomeScreen ? (
                   <div className="welcome-hero">
-                    <GlowingOrb size={78} speaking={isSpeaking} />
-                    <h1 className="welcome-title">
-                      Glad you're here. What's on your mind today?
+                    <div className="anim-enter anim-d1">
+                      <GlowingOrb size={78} speaking={isSpeaking} />
+                    </div>
+                    <h1 className="welcome-title anim-enter anim-d2">
+                      {welcomeGreeting.title}
                     </h1>
-                    <p className="welcome-copy">
-                      A calm, thoughtful space for open conversation—whether you're
-                      sorting through a busy day, exploring a new idea, or simply
-                      looking for genuine company.
+                    <p className="welcome-copy anim-enter anim-d3">
+                      {welcomeGreeting.subtitle}
                     </p>
-                    <div className="starter-grid">
+                    <div className="starter-grid anim-enter anim-d4">
                       {STARTER_PROMPTS.map((prompt) => (
                         <button
                           key={prompt}
@@ -786,7 +872,7 @@ export function App() {
               </div>
             </div>
 
-            <div className="composer-wrap">
+            <div className="composer-wrap anim-enter anim-d5">
               {voiceBannerMsg && (
                 <div
                   style={{

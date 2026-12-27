@@ -324,10 +324,8 @@ h3,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 22px;
-  background: rgba(238, 229, 250, 0.45);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-card);
+  padding: 14px 22px 6px;
+  background: transparent;
   z-index: 10;
 }
 
@@ -742,6 +740,39 @@ h3,
   50% {
     opacity: 1;
     transform: scale(1.1);
+  }
+}
+
+/* Smooth staggered landing entrance animations */
+.anim-enter {
+  opacity: 0;
+  animation: riseIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-d1 {
+  animation-delay: 0.04s;
+}
+.anim-d2 {
+  animation-delay: 0.14s;
+}
+.anim-d3 {
+  animation-delay: 0.24s;
+}
+.anim-d4 {
+  animation-delay: 0.34s;
+}
+.anim-d5 {
+  animation-delay: 0.44s;
+}
+
+@keyframes riseIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 

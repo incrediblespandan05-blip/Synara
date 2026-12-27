@@ -260,3 +260,55 @@ export function analyzeConversationIntelligence(
     tentativeObservation,
   };
 }
+
+export function generateConversationTitle(
+  firstMessage: string,
+  signal: EmotionalSignal
+): string {
+  const lower = firstMessage.toLowerCase();
+
+  if (/\b(make friends|start a conversation|talk to people|approach someone)\b/i.test(lower)) {
+    return 'Building New Connections';
+  }
+  if (/\b(school|class|lunch|hallway|campus|college)\b/i.test(lower)) {
+    return 'Navigating School & Space';
+  }
+  if (/\b(exam|test|study|homework|assignment|deadline|grades)\b/i.test(lower)) {
+    return 'Study & Focus Balance';
+  }
+  if (/\b(sleep|night|overthinking|racing thoughts|midnight)\b/i.test(lower)) {
+    return 'Late-Night Reflections';
+  }
+  if (/\b(good moment|win|happy|proud|excited|went well|smiled)\b/i.test(lower)) {
+    return 'Sharing a Bright Moment';
+  }
+  if (/\b(reflect|thoughtful|prompt|perspective)\b/i.test(lower)) {
+    return 'Daily Reflection';
+  }
+  if (/\b(not good enough|compare|failure|insecure)\b/i.test(lower)) {
+    return 'Perspective & Self-Worth';
+  }
+  if (/\b(family|mom|dad|sister|brother|friend|relationship)\b/i.test(lower)) {
+    return 'People & Relationships';
+  }
+
+  switch (signal.primaryTone) {
+    case 'lonely':
+      return 'Finding Connection';
+    case 'overwhelmed':
+      return 'Creating Breathing Room';
+    case 'anxious':
+      return 'Calming the Noise';
+    case 'frustrated':
+      return 'Working Through Friction';
+    case 'hopeful':
+      return 'Positive Momentum';
+    case 'reflective':
+      return 'Quiet Reflections';
+    case 'uncertain':
+      return 'Sorting Through Thoughts';
+    case 'calm':
+    default:
+      return 'Open Conversation';
+  }
+}
