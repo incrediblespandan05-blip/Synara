@@ -283,7 +283,7 @@ export function App() {
         }
         setNamingThreadId(null);
       }
-    }, 34);
+    }, 72);
   };
 
   const startTypewriter = (messageId: string, fullText: string) => {
@@ -317,17 +317,17 @@ export function App() {
       const hasNewline = token.includes('\n');
 
       const delay = hasNewline
-        ? 110
+        ? 240
         : endsSentence
-        ? 95
+        ? 210
         : endsClause
-        ? 55
-        : 28;
+        ? 120
+        : 58;
 
       typingTimerRef.current = window.setTimeout(step, delay);
     };
 
-    typingTimerRef.current = window.setTimeout(step, 40);
+    typingTimerRef.current = window.setTimeout(step, 80);
   };
 
   const handleUpdateSettings = (next: Partial<LLMSettings>) => {
