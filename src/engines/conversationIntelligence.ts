@@ -265,8 +265,9 @@ export function generateConversationTitle(
   firstMessage: string,
   signal: EmotionalSignal
 ): string {
-  const lower = firstMessage.toLowerCase();
+  const lower = firstMessage.toLowerCase().trim();
 
+  // Specific topic matches for crisp, accurate titles
   if (/\b(make friends|start a conversation|talk to people|approach someone)\b/i.test(lower)) {
     return 'Building New Connections';
   }
@@ -276,6 +277,9 @@ export function generateConversationTitle(
   if (/\b(exam|test|study|homework|assignment|deadline|grades)\b/i.test(lower)) {
     return 'Study & Focus Balance';
   }
+  if (/\b(interview|job|career|work|boss|office)\b/i.test(lower)) {
+    return 'Work & Career Thoughts';
+  }
   if (/\b(sleep|night|overthinking|racing thoughts|midnight)\b/i.test(lower)) {
     return 'Late-Night Reflections';
   }
@@ -283,13 +287,42 @@ export function generateConversationTitle(
     return 'Sharing a Bright Moment';
   }
   if (/\b(reflect|thoughtful|prompt|perspective)\b/i.test(lower)) {
-    return 'Daily Reflection';
+    return 'Thoughtful Reflection';
   }
-  if (/\b(not good enough|compare|failure|insecure)\b/i.test(lower)) {
+  if (/\b(not good enough|compare|failure|hate myself|insecure)\b/i.test(lower)) {
     return 'Perspective & Self-Worth';
   }
-  if (/\b(family|mom|dad|sister|brother|friend|relationship)\b/i.test(lower)) {
-    return 'People & Relationships';
+  if (/\b(family|mom|dad|sister|brother|parents|home)\b/i.test(lower)) {
+    return 'Family & Home';
+  }
+  if (/\b(friend|friends|crush|relationship|partner|breakup)\b/i.test(lower)) {
+    return 'Relationships & Connection';
+  }
+  if (/\b(music|song|art|drawing|writing|book|movie|game|coding)\b/i.test(lower)) {
+    return 'Creative Interests';
+  }
+
+  // Extract meaningful key words from the user's message if it's specific enough
+  const stopWords = new Set([
+    'i', 'me', 'my', 'myself', 'we', 'our', 'you', 'your', 'the', 'a', 'an',
+    'and', 'or', 'but', 'if', 'is', 'am', 'are', 'was', 'were', 'be', 'been',
+    'to', 'of', 'in', 'on', 'at', 'for', 'with', 'about', 'just', 'really',
+    'very', 'so', 'too', 'feel', 'feeling', 'today', 'right', 'now', 'have',
+    'has', 'had', 'do', 'did', 'that', 'this', 'it', 'something', 'anything',
+    'want', 'like', 'love', 'need', 'can', 'could', 'would', 'should', 'how',
+    'what', 'why', 'when', 'where', 'hey', 'hi', 'hello', 'looking', 'talk',
+  ]);
+
+  const keywords = lower
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !stopWords.has(w));
+
+  if (keywords.length >= 2) {
+    const picked = keywords
+      .slice(0, 3)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1));
+    return picked.join(' ');
   }
 
   switch (signal.primaryTone) {

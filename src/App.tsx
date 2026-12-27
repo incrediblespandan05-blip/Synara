@@ -74,82 +74,58 @@ interface WelcomeGreeting {
   subtitle: string;
 }
 
+const WELCOME_HEADLINES = [
+  "HEYYY! Look who's making today a little more interesting!",
+  "A new moment, a fresh start, and endless possibilities. Let's gooo!",
+  "Well, hello, sunshine! Someone just made this place brighter!",
+  "Guess what? You're here, and that's already a pretty great start!",
+  "Hey, hey, HEYYY! What's happening in that wonderfully busy mind of yours?",
+  "Sending 100% good vibes and unlimited virtual confetti! 🎊",
+  "What's the vibe today?",
+  "Your thoughts, my attention. Let's go!",
+  "Got a moment? Let's make it a good one!",
+  "Ready when you are!",
+];
+
 function getTimeAwareGreeting(): WelcomeGreeting {
   const hour = new Date().getHours();
-  const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
+  let lastIdx = -1;
+  try {
+    lastIdx = Number(sessionStorage.getItem('synara_last_greeting_idx') ?? '-1');
+  } catch {
+    lastIdx = -1;
+  }
+
+  let idx = Math.floor(Math.random() * WELCOME_HEADLINES.length);
+  if (WELCOME_HEADLINES.length > 1 && idx === lastIdx) {
+    idx = (idx + 1 + Math.floor(Math.random() * (WELCOME_HEADLINES.length - 1))) % WELCOME_HEADLINES.length;
+  }
+  try {
+    sessionStorage.setItem('synara_last_greeting_idx', String(idx));
+  } catch {
+    // ignore
+  }
+
+  const title = WELCOME_HEADLINES[idx];
+
+  let subtitle =
+    'A calm, thoughtful space for open conversation—whether you’re sorting through a busy day, exploring a new idea, or simply looking for genuine company.';
   if (hour >= 5 && hour < 12) {
-    return pick([
-      {
-        title: 'Good morning! Ready to start today on a bright, calm note?',
-        subtitle:
-          'A fresh day and an open space—whether you want to organize your thoughts, share something exciting, or just ease into the morning.',
-      },
-      {
-        title: 'Good morning—hope today brings you plenty to smile about.',
-        subtitle:
-          'I’m glad you’re here. Tell me what you’re looking forward to today, or anything already on your mind.',
-      },
-      {
-        title: 'Morning! Lovely to see you here today.',
-        subtitle:
-          'No pressure, no checklist—just a warm, thoughtful conversation whenever you’re ready to begin.',
-      },
-    ]);
+    subtitle =
+      'Good morning! Whether you’re organizing your thoughts or just easing into the day, I’m here whenever you want to talk.';
+  } else if (hour >= 12 && hour < 17) {
+    subtitle =
+      'Good afternoon! Take a breather, share a highlight, or talk through whatever is on your mind today.';
+  } else if (hour >= 17 && hour < 21) {
+    subtitle =
+      'Good evening! Unwind, reflect on how your day went, or dive into whatever feels worth talking about.';
+  } else {
+    subtitle =
+      'Quiet night? Take your time—this is a peaceful space for late-night thoughts and easy conversation.';
   }
 
-  if (hour >= 12 && hour < 17) {
-    return pick([
-      {
-        title: 'Good afternoon! Glad you took a moment to pause and check in.',
-        subtitle:
-          'How is your day unfolding so far? Share a highlight, untangle a thought, or simply take a breather here.',
-      },
-      {
-        title: 'Good afternoon—hope your day has been treating you kindly.',
-        subtitle:
-          'Whether things are moving fast or feeling quiet, this is your space for genuine, unhurried conversation.',
-      },
-      {
-        title: 'Hey, good afternoon! What’s been the best part of your day so far?',
-        subtitle:
-          'Always happy to listen—from big ideas to the small everyday moments worth talking about.',
-      },
-    ]);
-  }
-
-  if (hour >= 17 && hour < 21) {
-    return pick([
-      {
-        title: 'Good evening! Nice to unwind and share whatever is on your mind.',
-        subtitle:
-          'Hope your day had at least one bright moment. Let’s talk through how things went—or wander into something new.',
-      },
-      {
-        title: 'Good evening—glad you stopped by to relax for a bit.',
-        subtitle:
-          'A calm, thoughtful space to reflect on your day, celebrate a small win, or simply enjoy good company.',
-      },
-      {
-        title: 'Evening! How are you feeling as the day winds down?',
-        subtitle:
-          'Say whatever comes naturally—there’s no script here, just an attentive space to be heard.',
-      },
-    ]);
-  }
-
-  return pick([
-    {
-      title: 'Winding down for the night? Really glad you’re here.',
-      subtitle:
-        'A quiet, peaceful space for late-night thoughts, reflections, or a gentle conversation before rest.',
-    },
-    {
-      title: 'Good night—let’s give your mind a calm place to settle.',
-      subtitle:
-        'Whether you’re reflecting on today or thinking about tomorrow, take your time and speak freely.',
-    },
-  ]);
+  return { title, subtitle };
 }
 
 function createEmptyThread(): ConversationThread {
@@ -210,6 +186,7 @@ export function App() {
   const [voiceBannerMsg, setVoiceBannerMsg] = useState<string | null>(null);
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const [typedLength, setTypedLength] = useState(0);
+  const [namingThreadId, setNamingThreadId] = useState<string | null>(null);
   const [welcomeGreeting, setWelcomeGreeting] = useState<WelcomeGreeting>(() =>
     getTimeAwareGreeting()
   );
@@ -217,6 +194,7 @@ export function App() {
   const recognitionRef = useRef<SpeechRecognitionHandle | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const typingTimerRef = useRef<number | null>(null);
+  const titleTimerRef = useRef<number | null>(null);
 
   const activeThread = useMemo(
     () => threads.find((t) => t.id === activeThreadId) ?? threads[0],
@@ -276,8 +254,37 @@ export function App() {
       if (typingTimerRef.current !== null) {
         window.clearTimeout(typingTimerRef.current);
       }
+      if (titleTimerRef.current !== null) {
+        window.clearInterval(titleTimerRef.current);
+      }
     };
   }, []);
+
+  const animateThreadTitle = (threadId: string, finalTitle: string) => {
+    if (titleTimerRef.current !== null) {
+      window.clearInterval(titleTimerRef.current);
+    }
+
+    let charIndex = 0;
+    setNamingThreadId(threadId);
+
+    titleTimerRef.current = window.setInterval(() => {
+      charIndex += 1;
+      const partial = finalTitle.slice(0, charIndex);
+
+      setThreads((prev) =>
+        prev.map((t) => (t.id === threadId ? { ...t, title: partial } : t))
+      );
+
+      if (charIndex >= finalTitle.length) {
+        if (titleTimerRef.current !== null) {
+          window.clearInterval(titleTimerRef.current);
+          titleTimerRef.current = null;
+        }
+        setNamingThreadId(null);
+      }
+    }, 34);
+  };
 
   const startTypewriter = (messageId: string, fullText: string) => {
     if (typingTimerRef.current !== null) {
@@ -469,23 +476,26 @@ export function App() {
     };
 
     const updatedHistory = [...activeThread.messages, userMsg];
-    const nextTitle =
-      activeThread.messages.length === 0
-        ? generateConversationTitle(text, signal)
-        : activeThread.title;
+    const isFirstMessage = activeThread.messages.length === 0;
+    const computedTitle = isFirstMessage
+      ? generateConversationTitle(text, signal)
+      : activeThread.title;
 
     setThreads((prev) =>
       prev.map((t) =>
         t.id === activeThread.id
           ? {
               ...t,
-              title: nextTitle,
               updatedAt: new Date().toISOString(),
               messages: updatedHistory,
             }
           : t
       )
     );
+
+    if (isFirstMessage) {
+      animateThreadTitle(activeThread.id, computedTitle);
+    }
 
     setIsThinking(true);
 
@@ -675,7 +685,13 @@ export function App() {
                         size={14}
                         style={{ flexShrink: 0, opacity: 0.65 }}
                       />
-                      <span className="thread-title-text">{t.title}</span>
+                      <span
+                        className={`thread-title-text ${
+                          namingThreadId === t.id ? 'title-animating' : ''
+                        }`}
+                      >
+                        {t.title}
+                      </span>
                     </button>
                     <div className="thread-actions">
                       <button
@@ -743,6 +759,11 @@ export function App() {
 
             <div style={{ minWidth: 0 }}>
               <div
+                className={
+                  activeTab === 'chat' && namingThreadId === activeThread.id
+                    ? 'title-animating'
+                    : ''
+                }
                 style={{
                   fontWeight: 500,
                   fontSize: '0.96rem',

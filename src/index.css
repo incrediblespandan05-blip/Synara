@@ -225,6 +225,24 @@ h3,
   white-space: nowrap;
 }
 
+.title-animating {
+  background: linear-gradient(90deg, var(--text-primary), var(--accent-primary), var(--text-primary));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: titleShimmer 1.2s linear infinite;
+}
+
+@keyframes titleShimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
 .thread-actions {
   display: flex;
   align-items: center;
