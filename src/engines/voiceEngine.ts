@@ -1,7 +1,7 @@
-import { LLMSettings, VoiceProfile } from '../types/companion';
+import { VoiceProfile } from '../types/companion';
 
 export const VOICE_PROFILES: VoiceProfile[] = [
-  // 8 Female Voices — Natural, Warm English Accents
+  // 8 Female Neural Voices
   {
     id: 'f-clara',
     name: 'Clara',
@@ -10,12 +10,10 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     warmthTag: 'UK Warmth',
     description: 'Clear, unhurried British cadence with natural warmth and composure.',
     pitch: 1.0,
-    rate: 0.94,
-    preferredVoiceKeywords: ['sonia', 'libby', 'google uk english female', 'serena', 'kate', 'hazel', 'en-gb'],
+    rate: 0.96,
+    preferredVoiceKeywords: ['sonia', 'libby', 'en-gb'],
     sampleLine: 'Take your time. There is no need to rush through what is on your mind.',
-    openaiVoice: 'sage',
-    elevenLabsVoiceId: 'Xb7hH8MSUJpSbSDYk0k2', // Alice (British, confident & warm)
-    toneInstruction: 'Speak in a calm, warm, unhurried British English female voice with gentle emotional presence.',
+    neuralVoiceName: 'en-GB-SoniaNeural',
   },
   {
     id: 'f-elena',
@@ -24,13 +22,11 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'Modern RP · Thoughtful',
     warmthTag: 'Articulate',
     description: 'Measured, articulate London English suited for reflective conversation.',
-    pitch: 0.98,
-    rate: 0.93,
-    preferredVoiceKeywords: ['libby', 'sonia', 'hazel', 'google uk english female', 'en-gb'],
+    pitch: 0.99,
+    rate: 0.95,
+    preferredVoiceKeywords: ['libby', 'sonia', 'en-gb'],
     sampleLine: 'Let us look at one piece at a time so everything feels a little clearer.',
-    openaiVoice: 'shimmer',
-    elevenLabsVoiceId: 'XB0fDUnXU5powFXDhCwa', // Charlotte (warm, reflective)
-    toneInstruction: 'Speak in an articulate, thoughtful British English female voice—composed, patient, and empathetic.',
+    neuralVoiceName: 'en-GB-LibbyNeural',
   },
   {
     id: 'f-maya',
@@ -39,13 +35,11 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'North American · Warm & Clear',
     warmthTag: 'Encouraging',
     description: 'Natural, conversational American English with steady, genuine warmth.',
-    pitch: 1.02,
-    rate: 0.96,
-    preferredVoiceKeywords: ['aria', 'ava', 'jenny', 'samantha', 'google us english', 'zira'],
+    pitch: 1.0,
+    rate: 0.97,
+    preferredVoiceKeywords: ['aria', 'jenny', 'en-us'],
     sampleLine: 'I appreciate you sharing that openly. Even quiet progress is still progress.',
-    openaiVoice: 'nova',
-    elevenLabsVoiceId: 'EXAVITQu4vr4xnSDxMaL', // Sarah / Bella (soft, warm)
-    toneInstruction: 'Speak in a warm, natural North American female voice—kind, steady, and genuinely encouraging.',
+    neuralVoiceName: 'en-US-AriaNeural',
   },
   {
     id: 'f-nora',
@@ -54,13 +48,11 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'Irish English · Gentle',
     warmthTag: 'Reassuring',
     description: 'Soft, melodic Irish-English tone that eases tension effortlessly.',
-    pitch: 0.97,
-    rate: 0.92,
-    preferredVoiceKeywords: ['emily', 'moira', 'en-ie', 'fiona', 'hazel'],
+    pitch: 0.98,
+    rate: 0.94,
+    preferredVoiceKeywords: ['emily', 'en-ie'],
     sampleLine: 'You do not have to filter your thoughts here; speak however feels natural.',
-    openaiVoice: 'coral',
-    elevenLabsVoiceId: 'LcfcDJNUP1GQjkzn1xUU', // Emily (calm, soft)
-    toneInstruction: 'Speak in a soft, reassuring Irish-English female voice with gentle, unhurried warmth.',
+    neuralVoiceName: 'en-IE-EmilyNeural',
   },
   {
     id: 'f-aria',
@@ -69,28 +61,24 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'Australian English · Easygoing',
     warmthTag: 'Conversational',
     description: 'Relaxed, approachable Australian English for everyday conversation.',
-    pitch: 1.01,
-    rate: 0.97,
-    preferredVoiceKeywords: ['natasha', 'karen', 'catherine', 'en-au'],
+    pitch: 1.0,
+    rate: 0.98,
+    preferredVoiceKeywords: ['natasha', 'en-au'],
     sampleLine: 'We can talk about something specific, or simply wander through your day.',
-    openaiVoice: 'alloy',
-    elevenLabsVoiceId: 'XrExE9yKIg1WjnnlVkGX', // Matilda (warm, conversational)
-    toneInstruction: 'Speak in a relaxed, natural Australian English female voice—friendly, grounded, never scripted.',
+    neuralVoiceName: 'en-AU-NatashaNeural',
   },
   {
     id: 'f-sienna',
     name: 'Sienna',
     gender: 'female',
-    roleTitle: 'British English · Grounded',
-    warmthTag: 'Composed',
-    description: 'Rich, steady British tone that holds space calmly without rushing.',
-    pitch: 0.95,
-    rate: 0.92,
-    preferredVoiceKeywords: ['maisie', 'sonia', 'kate', 'martha', 'en-gb'],
+    roleTitle: 'British English · Gentle & Soft',
+    warmthTag: 'Soft Tone',
+    description: 'Light, gentle British voice that holds space calmly without rushing.',
+    pitch: 0.97,
+    rate: 0.94,
+    preferredVoiceKeywords: ['maisie', 'en-gb'],
     sampleLine: 'Carrying that quietly around other people can be genuinely exhausting.',
-    openaiVoice: 'sage',
-    elevenLabsVoiceId: 'ThT5KcBeYPX3keUQqHPh', // Dorothy (pleasant, British)
-    toneInstruction: 'Speak in a grounded, rich British English female voice with deep empathy and quiet steadiness.',
+    neuralVoiceName: 'en-GB-MaisieNeural',
   },
   {
     id: 'f-iris',
@@ -100,30 +88,26 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     warmthTag: 'Clarifying',
     description: 'Clean, attentive pacing that helps untangle complex thoughts.',
     pitch: 1.0,
-    rate: 0.95,
-    preferredVoiceKeywords: ['clara', 'emma', 'jenny', 'en-ca'],
+    rate: 0.96,
+    preferredVoiceKeywords: ['clara', 'en-ca'],
     sampleLine: 'Notice how clearly you just articulated what has been weighing on you.',
-    openaiVoice: 'shimmer',
-    elevenLabsVoiceId: '21m00Tcm4TlvDq8ikWAM', // Rachel (clear, calm)
-    toneInstruction: 'Speak in a clear, attentive Canadian English female voice—supportive, lucid, and calm.',
+    neuralVoiceName: 'en-CA-ClaraNeural',
   },
   {
     id: 'f-lyra',
     name: 'Lyra',
     gender: 'female',
-    roleTitle: 'British English · Evening Calm',
+    roleTitle: 'North American · Evening Calm',
     warmthTag: 'Soothing',
-    description: 'Gentle, unhurried British delivery ideal for winding down.',
+    description: 'Gentle, unhurried delivery ideal for winding down after a long day.',
     pitch: 0.99,
-    rate: 0.9,
-    preferredVoiceKeywords: ['serena', 'libby', 'sonia', 'en-gb'],
+    rate: 0.93,
+    preferredVoiceKeywords: ['jenny', 'en-us'],
     sampleLine: 'The day is behind you now. Let your thoughts settle at their own pace.',
-    openaiVoice: 'coral',
-    elevenLabsVoiceId: 'pFZP5JQG7iQjIQuC4Bku', // Lily (velvety British)
-    toneInstruction: 'Speak in a soothing, unhurried British English female voice ideal for a quiet evening conversation.',
+    neuralVoiceName: 'en-US-JennyNeural',
   },
 
-  // 8 Male Voices — Natural, Warm English Accents
+  // 8 Male Neural Voices
   {
     id: 'm-julian',
     name: 'Julian',
@@ -131,13 +115,11 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'British English · Composed',
     warmthTag: 'UK Grounded',
     description: 'Warm, articulate British English with a calm, reassuring cadence.',
-    pitch: 0.9,
-    rate: 0.93,
-    preferredVoiceKeywords: ['ryan', 'oliver', 'google uk english male', 'george', 'arthur', 'daniel', 'david'],
+    pitch: 0.94,
+    rate: 0.95,
+    preferredVoiceKeywords: ['ryan', 'en-gb'],
     sampleLine: 'Take a breath. Whatever today brought, we can unpack it calmly together.',
-    openaiVoice: 'fable',
-    elevenLabsVoiceId: 'onwK4e9ZLuTAKqWW03F9', // Daniel (deep, warm British)
-    toneInstruction: 'Speak in a calm, composed British English male voice with warm, reassuring presence.',
+    neuralVoiceName: 'en-GB-RyanNeural',
   },
   {
     id: 'm-owen',
@@ -146,13 +128,11 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'Modern RP · Thoughtful',
     warmthTag: 'Perspective',
     description: 'Balanced London English suited for clear, honest reflection.',
-    pitch: 0.88,
-    rate: 0.94,
-    preferredVoiceKeywords: ['thomas', 'george', 'google uk english male', 'daniel', 'mark'],
+    pitch: 0.92,
+    rate: 0.95,
+    preferredVoiceKeywords: ['thomas', 'en-gb'],
     sampleLine: 'It sounds as though you are beginning to notice what drains your energy.',
-    openaiVoice: 'ballad',
-    elevenLabsVoiceId: 'JBFqnCBsd6RMkjVDRZzb', // George (warm, raspy British)
-    toneInstruction: 'Speak in a thoughtful, articulate British English male voice—patient, perceptive, and grounded.',
+    neuralVoiceName: 'en-GB-ThomasNeural',
   },
   {
     id: 'm-liam',
@@ -161,28 +141,24 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'North American · Warm',
     warmthTag: 'Steady Friend',
     description: 'Approachable, natural American English without stiffness.',
-    pitch: 0.91,
-    rate: 0.95,
-    preferredVoiceKeywords: ['andrew', 'guy', 'brian', 'christopher', 'david', 'mark'],
+    pitch: 0.95,
+    rate: 0.96,
+    preferredVoiceKeywords: ['andrew', 'en-us'],
     sampleLine: 'I hear you. You do not have to work through all of this on your own.',
-    openaiVoice: 'echo',
-    elevenLabsVoiceId: 'TX3LPaxmHKxFdv7VOQHJ', // Liam (friendly, articulate)
-    toneInstruction: 'Speak in a warm, brotherly North American male voice—natural, empathetic, never corporate.',
+    neuralVoiceName: 'en-US-AndrewNeural',
   },
   {
     id: 'm-theo',
     name: 'Theo',
     gender: 'male',
-    roleTitle: 'British English · Candid',
+    roleTitle: 'North American · Candid',
     warmthTag: 'Natural',
-    description: 'Conversational, understated British voice—never scripted or stiff.',
-    pitch: 0.92,
-    rate: 0.96,
-    preferredVoiceKeywords: ['ryan', 'alfie', 'google uk english male', 'george', 'daniel'],
+    description: 'Conversational, understated voice—never scripted or stiff.',
+    pitch: 0.96,
+    rate: 0.97,
+    preferredVoiceKeywords: ['guy', 'en-us'],
     sampleLine: 'Feeling disconnected in a crowded room is a very real kind of quiet.',
-    openaiVoice: 'ash',
-    elevenLabsVoiceId: 'N2lVS1w4EtoT3dr4eOWO', // Callum (grounded, conversational)
-    toneInstruction: 'Speak in an understated, candid British English male voice—genuine, calm, and relatable.',
+    neuralVoiceName: 'en-US-GuyNeural',
   },
   {
     id: 'm-noah',
@@ -191,13 +167,11 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'Irish English · Attentive',
     warmthTag: 'Patient',
     description: 'Soft-spoken, patient Irish-English tone that leaves room to think.',
-    pitch: 0.89,
-    rate: 0.91,
-    preferredVoiceKeywords: ['connor', 'en-ie', 'daniel', 'george'],
+    pitch: 0.93,
+    rate: 0.93,
+    preferredVoiceKeywords: ['connor', 'en-ie'],
     sampleLine: 'I am listening. Say it however it comes to mind.',
-    openaiVoice: 'echo',
-    elevenLabsVoiceId: 'ErXwobaYiN019PkySvjV', // Antoni (soft, well-rounded)
-    toneInstruction: 'Speak in a soft-spoken, patient Irish-English male voice that leaves comfortable breathing room.',
+    neuralVoiceName: 'en-IE-ConnorNeural',
   },
   {
     id: 'm-marcus',
@@ -206,28 +180,24 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'Australian English · Steady',
     warmthTag: 'Encouraging',
     description: 'Warm, grounded Australian English with quiet confidence.',
-    pitch: 0.86,
-    rate: 0.94,
-    preferredVoiceKeywords: ['william', 'lee', 'en-au', 'david'],
+    pitch: 0.91,
+    rate: 0.95,
+    preferredVoiceKeywords: ['william', 'en-au'],
     sampleLine: 'Showing up and speaking honestly takes more courage than people realize.',
-    openaiVoice: 'onyx',
-    elevenLabsVoiceId: 'IKne3meq5aSn9XLyUdCD', // Charlie (natural Australian)
-    toneInstruction: 'Speak in a warm, grounded Australian English male voice with quiet encouragement.',
+    neuralVoiceName: 'en-AU-WilliamNeural',
   },
   {
     id: 'm-leo',
     name: 'Leo',
     gender: 'male',
-    roleTitle: 'North American · Light',
+    roleTitle: 'North American · Deep & Warm',
     warmthTag: 'Conversational',
-    description: 'Easy, clear American English for lighter chats and small wins.',
+    description: 'Rich, clear American English for grounded, reassuring chats.',
     pitch: 0.94,
-    rate: 0.97,
-    preferredVoiceKeywords: ['eric', 'steffan', 'jacob', 'mark', 'david'],
+    rate: 0.96,
+    preferredVoiceKeywords: ['brian', 'en-us'],
     sampleLine: 'That sounds like a genuine step forward. How did it feel afterward?',
-    openaiVoice: 'ash',
-    elevenLabsVoiceId: 'nPczCjzI2devNBz1zQrb', // Brian (deep, comforting)
-    toneInstruction: 'Speak in an easygoing, clear North American male voice—warm and encouraging without hype.',
+    neuralVoiceName: 'en-US-BrianNeural',
   },
   {
     id: 'm-ethan',
@@ -236,21 +206,13 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     roleTitle: 'Canadian English · Relaxed',
     warmthTag: 'Low-Pressure',
     description: 'Calm, unforced Canadian English for easy everyday company.',
-    pitch: 0.9,
-    rate: 0.95,
-    preferredVoiceKeywords: ['liam', 'andrew', 'en-ca', 'daniel', 'david'],
+    pitch: 0.94,
+    rate: 0.96,
+    preferredVoiceKeywords: ['liam', 'en-ca'],
     sampleLine: 'No big agenda—just glad to spend a few quiet minutes talking with you.',
-    openaiVoice: 'fable',
-    elevenLabsVoiceId: 'pNInz6obpgDQGcFmaJgB', // Adam (steady, warm)
-    toneInstruction: 'Speak in a relaxed, low-pressure Canadian English male voice—steady and comfortable.',
+    neuralVoiceName: 'en-CA-LiamNeural',
   },
 ];
-
-const KNOWN_FEMALE_NAMES =
-  /\b(female|zira|hazel|susan|aria|jenny|sonia|libby|samantha|ava|emma|clara|sara|michelle|victoria|moira|fiona|karen|serena|kate|tessa|natasha|catherine|maisie|emily|martha|allison|veena)\b/i;
-
-const KNOWN_MALE_NAMES =
-  /\b(male|david|mark|george|daniel|guy|ryan|andrew|brian|christopher|oliver|arthur|thomas|alfie|connor|william|lee|eric|steffan|jacob|liam|alex|tom|roger|aaron|fred|simon|davis|jason|tony)\b/i;
 
 export function getVoiceProfile(id: string): VoiceProfile {
   return VOICE_PROFILES.find((v) => v.id === id) ?? VOICE_PROFILES[0];
@@ -280,33 +242,26 @@ function cleanTextForSpeech(text: string): string {
     .trim();
 }
 
-async function speakWithOpenAI(
+async function speakWithNeuralServer(
   text: string,
   profile: VoiceProfile,
-  apiKey: string,
   token: number,
   onStart?: () => void,
   onEnd?: () => void
 ): Promise<boolean> {
   try {
-    const res = await fetch('https://api.openai.com/v1/audio/speech', {
+    const res = await fetch('/api/tts', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'gpt-4o-mini-tts',
-        voice: profile.openaiVoice,
-        input: cleanTextForSpeech(text),
-        instructions: profile.toneInstruction,
-        response_format: 'mp3',
+        text: cleanTextForSpeech(text),
+        voiceName: profile.neuralVoiceName,
       }),
     });
 
     if (!res.ok || token !== activePlaybackToken) return false;
     const blob = await res.blob();
-    if (token !== activePlaybackToken) return false;
+    if (blob.size < 100 || token !== activePlaybackToken) return false;
 
     const url = URL.createObjectURL(blob);
     activeAudioUrl = url;
@@ -332,125 +287,7 @@ async function speakWithOpenAI(
   }
 }
 
-async function speakWithElevenLabs(
-  text: string,
-  profile: VoiceProfile,
-  apiKey: string,
-  token: number,
-  onStart?: () => void,
-  onEnd?: () => void
-): Promise<boolean> {
-  try {
-    const url = `https://api.elevenlabs.io/v1/text-to-speech/${profile.elevenLabsVoiceId}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'xi-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        text: cleanTextForSpeech(text),
-        model_id: 'eleven_flash_v2_5',
-        voice_settings: {
-          stability: 0.58,
-          similarity_boost: 0.78,
-          style: 0.25,
-          use_speaker_boost: true,
-        },
-      }),
-    });
-
-    if (!res.ok || token !== activePlaybackToken) return false;
-    const blob = await res.blob();
-    if (token !== activePlaybackToken) return false;
-
-    const audioUrl = URL.createObjectURL(blob);
-    activeAudioUrl = audioUrl;
-    const audio = new Audio(audioUrl);
-    activeAudio = audio;
-
-    audio.onplay = () => {
-      if (token === activePlaybackToken) onStart?.();
-    };
-    audio.onended = () => {
-      cleanupAudio();
-      if (token === activePlaybackToken) onEnd?.();
-    };
-    audio.onerror = () => {
-      cleanupAudio();
-      if (token === activePlaybackToken) onEnd?.();
-    };
-
-    await audio.play();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function scoreSystemVoice(
-  sysVoice: SpeechSynthesisVoice,
-  profile: VoiceProfile
-): number {
-  const name = sysVoice.name.toLowerCase();
-  const lang = sysVoice.lang.toLowerCase();
-
-  if (!lang.startsWith('en')) return -1000;
-
-  let score = 0;
-  const looksFemale = KNOWN_FEMALE_NAMES.test(name);
-  const looksMale = KNOWN_MALE_NAMES.test(name);
-
-  if (profile.gender === 'male') {
-    if (looksMale) score += 200;
-    if (looksFemale) score -= 500;
-  } else {
-    if (looksFemale) score += 200;
-    if (looksMale) score -= 500;
-  }
-
-  if (name.includes('natural') || name.includes('online')) score += 45;
-  if (name.includes('google')) score += 30;
-  if (name.includes('enhanced') || name.includes('premium')) score += 25;
-
-  profile.preferredVoiceKeywords.forEach((kw, idx) => {
-    if (name.includes(kw) || lang.includes(kw)) {
-      score += 28 - idx * 2;
-    }
-  });
-
-  return score;
-}
-
-function pickBestSystemVoice(
-  profile: VoiceProfile,
-  available: SpeechSynthesisVoice[]
-): { voice: SpeechSynthesisVoice | null; genderMatched: boolean } {
-  if (available.length === 0) return { voice: null, genderMatched: false };
-
-  const ranked = [...available]
-    .map((v) => ({ v, score: scoreSystemVoice(v, profile) }))
-    .sort((a, b) => b.score - a.score);
-
-  const best = ranked[0];
-  if (!best) return { voice: available[0], genderMatched: false };
-
-  const bestName = best.v.name.toLowerCase();
-  const genderMatched =
-    profile.gender === 'male'
-      ? KNOWN_MALE_NAMES.test(bestName)
-      : KNOWN_FEMALE_NAMES.test(bestName);
-
-  return { voice: best.v, genderMatched };
-}
-
-function splitIntoPhrases(text: string): string[] {
-  const clean = cleanTextForSpeech(text);
-  const raw = clean.match(/[^.!?]+[.!?]*/g) ?? [clean];
-  return raw.map((s) => s.trim()).filter((s) => s.length > 0);
-}
-
-function speakWithBrowser(
+function speakWithBrowserFallback(
   text: string,
   profile: VoiceProfile,
   token: number,
@@ -462,117 +299,36 @@ function speakWithBrowser(
     return;
   }
 
-  const phrases = splitIntoPhrases(text);
-  if (phrases.length === 0) {
-    onEnd?.();
-    return;
-  }
-
-  const speakPhraseAt = (index: number, voices: SpeechSynthesisVoice[]) => {
-    if (token !== activePlaybackToken || index >= phrases.length) {
-      if (token === activePlaybackToken) onEnd?.();
-      return;
-    }
-
-    const phrase = phrases[index];
-    const utterance = new SpeechSynthesisUtterance(phrase);
-    const { voice: matched, genderMatched } = pickBestSystemVoice(profile, voices);
-
-    if (matched) {
-      utterance.voice = matched;
-      utterance.lang = matched.lang;
-    } else {
-      utterance.lang = 'en-GB';
-    }
-
-    const basePitch =
-      profile.gender === 'male' && !genderMatched
-        ? Math.min(profile.pitch, 0.78)
-        : profile.pitch;
-
-    const isQuestion = phrase.endsWith('?');
-    utterance.pitch = isQuestion ? Math.min(basePitch + 0.03, 1.15) : basePitch;
-    utterance.rate = phrase.length > 90 ? profile.rate * 0.97 : profile.rate;
-    utterance.volume = 0.95;
-
-    if (index === 0) {
-      utterance.onstart = () => {
-        if (token === activePlaybackToken) onStart?.();
-      };
-    }
-
-    utterance.onend = () => {
-      if (token !== activePlaybackToken) return;
-      if (index + 1 < phrases.length) {
-        setTimeout(() => speakPhraseAt(index + 1, voices), 170);
-      } else {
-        onEnd?.();
-      }
-    };
-
-    utterance.onerror = () => {
-      if (token === activePlaybackToken) onEnd?.();
-    };
-
-    window.speechSynthesis.speak(utterance);
+  const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(text));
+  utterance.lang = 'en-GB';
+  utterance.pitch = profile.gender === 'male' ? 0.78 : profile.pitch;
+  utterance.rate = profile.rate;
+  utterance.onstart = () => {
+    if (token === activePlaybackToken) onStart?.();
   };
-
-  const startAll = () => {
-    const voices = window.speechSynthesis.getVoices();
-    speakPhraseAt(0, voices);
+  utterance.onend = () => {
+    if (token === activePlaybackToken) onEnd?.();
   };
-
-  if (window.speechSynthesis.getVoices().length === 0) {
-    window.speechSynthesis.onvoiceschanged = () => {
-      window.speechSynthesis.onvoiceschanged = null;
-      startAll();
-    };
-  } else {
-    startAll();
-  }
+  utterance.onerror = () => {
+    if (token === activePlaybackToken) onEnd?.();
+  };
+  window.speechSynthesis.speak(utterance);
 }
 
 export async function speakText(
   text: string,
   voiceId: string,
   onStart?: () => void,
-  onEnd?: () => void,
-  settings?: Pick<LLMSettings, 'voiceProvider' | 'voiceApiKey' | 'provider' | 'apiKey'>
+  onEnd?: () => void
 ): Promise<void> {
   stopSpeaking();
   const token = ++activePlaybackToken;
   const profile = getVoiceProfile(voiceId);
 
-  const voiceProvider = settings?.voiceProvider ?? 'browser';
-  const effectiveOpenAIKey =
-    settings?.voiceApiKey?.trim() ||
-    (settings?.provider === 'openai' ? settings.apiKey.trim() : '');
+  const ok = await speakWithNeuralServer(text, profile, token, onStart, onEnd);
+  if (ok || token !== activePlaybackToken) return;
 
-  if (voiceProvider === 'openai' && effectiveOpenAIKey) {
-    const ok = await speakWithOpenAI(
-      text,
-      profile,
-      effectiveOpenAIKey,
-      token,
-      onStart,
-      onEnd
-    );
-    if (ok) return;
-  }
-
-  if (voiceProvider === 'elevenlabs' && settings?.voiceApiKey?.trim()) {
-    const ok = await speakWithElevenLabs(
-      text,
-      profile,
-      settings.voiceApiKey.trim(),
-      token,
-      onStart,
-      onEnd
-    );
-    if (ok) return;
-  }
-
-  speakWithBrowser(text, profile, token, onStart, onEnd);
+  speakWithBrowserFallback(text, profile, token, onStart, onEnd);
 }
 
 export function stopSpeaking(): void {

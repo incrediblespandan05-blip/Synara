@@ -55,8 +55,6 @@ const DEFAULT_SETTINGS: LLMSettings = {
   model: '',
   autoSpeakReplies: false,
   selectedVoiceId: 'f-clara',
-  voiceProvider: 'browser',
-  voiceApiKey: '',
   autoApproveMemories: false,
   showEngineTrace: false,
 };
@@ -447,8 +445,7 @@ export function App() {
           reply,
           settings.selectedVoiceId,
           () => setIsSpeaking(true),
-          () => setIsSpeaking(false),
-          settings
+          () => setIsSpeaking(false)
         );
       }
     } catch {
@@ -493,8 +490,7 @@ export function App() {
       text,
       settings.selectedVoiceId,
       () => setIsSpeaking(true),
-      () => setIsSpeaking(false),
-      settings
+      () => setIsSpeaking(false)
     );
   };
 

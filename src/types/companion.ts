@@ -126,9 +126,7 @@ export interface VoiceProfile {
   rate: number;
   preferredVoiceKeywords: string[];
   sampleLine: string;
-  openaiVoice: 'alloy' | 'ash' | 'ballad' | 'coral' | 'echo' | 'fable' | 'nova' | 'onyx' | 'sage' | 'shimmer';
-  elevenLabsVoiceId: string;
-  toneInstruction: string;
+  neuralVoiceName: string;
 }
 
 export interface LLMSettings {
@@ -137,8 +135,6 @@ export interface LLMSettings {
   model: string;
   autoSpeakReplies: boolean;
   selectedVoiceId: string;
-  voiceProvider: 'browser' | 'openai' | 'elevenlabs';
-  voiceApiKey: string;
   autoApproveMemories: boolean;
   showEngineTrace: boolean;
 }
