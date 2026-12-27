@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
 import { Mic, Play, Square, Volume2, Check } from 'lucide-react';
 import { VOICE_PROFILES, speakText, stopSpeaking } from '../engines/voiceEngine';
-import { VoiceProfile } from '../types/companion';
+import { LLMSettings, VoiceProfile } from '../types/companion';
 import { GlowingOrb } from './GlowingOrb';
 
 interface VoiceStudioProps {
   selectedVoiceId: string;
+  settings: LLMSettings;
   onSelectVoice: (voiceId: string) => void;
   onStartVoiceChat: () => void;
+  onOpenVoiceSettings: () => void;
 }
 
 export const VoiceStudio: React.FC<VoiceStudioProps> = ({
   selectedVoiceId,
+  settings,
   onSelectVoice,
   onStartVoiceChat,
+  onOpenVoiceSettings,
 }) => {
   const [filter, setFilter] = useState<'all' | 'female' | 'male'>('all');
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -36,7 +40,8 @@ export const VoiceStudio: React.FC<VoiceStudioProps> = ({
       voice.sampleLine,
       voice.id,
       () => setPlayingId(voice.id),
-      () => setPlayingId(null)
+      () => setPlayingId(null),
+      settings
     );
   };
 
@@ -83,20 +88,32 @@ export const VoiceStudio: React.FC<VoiceStudioProps> = ({
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {(['all', 'female', 'male'] as const).map((tab) => (
-            <button
-              key={tab}
-              className={`pill-btn ${filter === tab ? 'active' : ''}`}
-              onClick={() => setFilter(tab)}
-            >
-              {tab === 'all'
-                ? 'All 16 Voices'
-                : tab === 'female'
-                ? '8 Female Voices'
-                : '8 Male Voices'}
-            </button>
-          ))}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {(['all', 'female', 'male'] as const).map((tab) => (
+              <button
+                key={tab}
+                className={`pill-btn ${filter === tab ? 'active' : ''}`}
+                onClick={() => setFilter(tab)}
+              >
+                {tab === 'all'
+                  ? 'All 16 Voices'
+                  : tab === 'female'
+                  ? '8 Female Voices'
+                  : '8 Male Voices'}
+              </button>
+            ))}
+          </div>
+
+          <button
+            className="pill-btn"
+            onClick={onOpenVoiceSettings}
+            style={{ fontSize: '0.78rem' }}
+          >
+            {settings.voiceProvider === 'browser'
+              ? 'Upgrade to Neural AI Voices →'
+              : `Neural Audio: ${settings.voiceProvider === 'openai' ? 'OpenAI' : 'ElevenLabs'}`}
+          </button>
         </div>
 
         <div className="grid-2">

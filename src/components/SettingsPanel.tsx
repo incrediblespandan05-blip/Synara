@@ -85,10 +85,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         {subTab === 'voices' && (
           <VoiceStudio
             selectedVoiceId={settings.selectedVoiceId}
+            settings={settings}
             onSelectVoice={(voiceId) =>
               onUpdateSettings({ selectedVoiceId: voiceId })
             }
             onStartVoiceChat={onStartVoiceChat}
+            onOpenVoiceSettings={() => setSubTab('preferences')}
           />
         )}
 
@@ -176,6 +178,74 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   delete anytime)
                 </span>
               </label>
+
+              <div
+                style={{
+                  borderTop: '1px solid var(--border-soft)',
+                  paddingTop: 14,
+                }}
+              >
+                <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                  Neural Voice Engine
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.82rem',
+                    color: 'var(--text-muted)',
+                    marginBottom: 10,
+                  }}
+                >
+                  Use ElevenLabs or OpenAI Neural TTS for warm, lifelike male &
+                  female voices on every phone and laptop.
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {(['browser', 'elevenlabs', 'openai'] as const).map((vp) => (
+                    <button
+                      key={vp}
+                      className={`pill-btn ${
+                        settings.voiceProvider === vp ? 'active' : ''
+                      }`}
+                      onClick={() => onUpdateSettings({ voiceProvider: vp })}
+                    >
+                      {vp === 'browser'
+                        ? 'Device Default'
+                        : vp === 'elevenlabs'
+                        ? 'ElevenLabs Neural'
+                        : 'OpenAI Neural'}
+                    </button>
+                  ))}
+                </div>
+
+                {settings.voiceProvider !== 'browser' && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                      marginTop: 12,
+                    }}
+                  >
+                    <input
+                      type="password"
+                      placeholder={
+                        settings.voiceProvider === 'elevenlabs'
+                          ? 'Paste your ElevenLabs API key'
+                          : 'Paste your OpenAI API key (or leave blank if set below)'
+                      }
+                      value={settings.voiceApiKey}
+                      onChange={(e) =>
+                        onUpdateSettings({ voiceApiKey: e.target.value })
+                      }
+                      style={{
+                        padding: '10px 14px',
+                        borderRadius: 12,
+                        border: '1px solid var(--border-soft)',
+                        fontFamily: 'inherit',
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
 
               <div
                 style={{
