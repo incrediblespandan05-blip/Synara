@@ -23,6 +23,18 @@ export interface ResponseGenerationResult {
   trace: EngineTrace;
 }
 
+function pickUnused(candidates: string[], history: Message[]): string {
+  const pastReplies = history
+    .filter((m) => m.role === 'assistant')
+    .map((m) => m.content);
+
+  const unused = candidates.filter(
+    (c) => !pastReplies.some((prev) => prev.includes(c.slice(0, 48)))
+  );
+  const pool = unused.length > 0 ? unused : candidates;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 function buildLocalPersonalizedReply(input: ResponseGenerationInput): {
   reply: string;
   listeningMode: string;
@@ -30,9 +42,9 @@ function buildLocalPersonalizedReply(input: ResponseGenerationInput): {
 } {
   const { userText, history, signal, memories, safety } = input;
   const userTurnCount = history.filter((m) => m.role === 'user').length;
-  const lower = userText.toLowerCase();
+  const lower = userText.trim().toLowerCase();
 
-  // 1. Safety Engine: Crisis support with composed, genuine care
+  // 1. Safety Engine: Crisis support
   if (safety.level === 'crisis_support') {
     return {
       listeningMode: 'Care & Grounding Support',
@@ -47,7 +59,7 @@ function buildLocalPersonalizedReply(input: ResponseGenerationInput): {
     };
   }
 
-  // 2. Safety Engine: Gentle, honest boundary
+  // 2. Safety Engine: Gentle boundary
   if (safety.level === 'gentle_boundary') {
     return {
       listeningMode: 'Composed Boundary & Perspective',
@@ -58,70 +70,247 @@ function buildLocalPersonalizedReply(input: ResponseGenerationInput): {
     };
   }
 
-  // 3. Natural memory integration (without sounding intrusive)
+  // 3. Direct conversational topic matching (so user messages get genuinely relevant replies)
+
+  // Greetings & casual openings
+  if (
+    /^(hi|hey|hello|hiya|yo|good morning|good afternoon|good evening|how are you|what's up|whats up|sup)[\s!?.]*$/i.test(
+      lower
+    )
+  ) {
+    return {
+      listeningMode: 'Warm Presence',
+      realWorldNudge: false,
+      reply: pickUnused(
+        [
+          "Hey—glad you dropped in. How has your day been treating you so far?",
+          "Hello. I'm doing well and glad to have a quiet moment to talk. What's been on your mind today?",
+          "Hey there. No rush and no script—how are things feeling on your end right now?",
+        ],
+        history
+      ),
+    };
+  }
+
+  // Gratitude / closing
+  if (/^(thanks|thank you|thx|appreciate it|that helps)[\s!.]*$/i.test(lower)) {
+    return {
+      listeningMode: 'Warm Acknowledgment',
+      realWorldNudge: false,
+      reply: pickUnused(
+        [
+          "You're very welcome. Anytime you want a quiet space to think things through, I'm right here.",
+          "I'm glad that landed well. Take care of yourself today, and come back whenever you feel like talking.",
+        ],
+        history
+      ),
+    };
+  }
+
+  // Short continuations ("yeah", "idk", "maybe", "true")
+  if (lower.length <= 16 && /^(yeah|yes|yep|idk|i don't know|maybe|true|exactly|same|ok|okay)[\s!?.]*$/i.test(lower)) {
+    return {
+      listeningMode: 'Gentle Follow-Up',
+      realWorldNudge: false,
+      reply: pickUnused(
+        [
+          "Take your time with it. If you had to put just one word or image to what's sitting underneath that, what comes to mind?",
+          "It's completely fine not to have a polished answer. What part of it feels most present right now?",
+          "When things feel a bit foggy like that, sometimes starting with what happened earlier today is easier than explaining the whole feeling.",
+        ],
+        history
+      ),
+    };
+  }
+
+  // Identity / about Synara
+  if (/\b(who are you|what are you|what can you do|are you human|are you real)\b/i.test(lower)) {
+    return {
+      listeningMode: 'Honest Clarity',
+      realWorldNudge: false,
+      reply:
+        "I'm Synara—an AI companion designed to listen carefully, help you untangle your thoughts, and offer honest, grounded perspective without judgment.\n\n" +
+        "I'm not human, and I never want to pretend otherwise, but I am here whenever you want a calm space to talk openly, reflect on your day, or prepare for real-world moments.",
+    };
+  }
+
+  // Asking for something thoughtful to reflect on
+  if (/\b(thoughtful|reflect on|give me a prompt|ask me something)\b/i.test(lower)) {
+    return {
+      listeningMode: 'Reflective Inquiry',
+      realWorldNudge: false,
+      reply: pickUnused(
+        [
+          "Here is something quiet to sit with: What is one small thing you noticed this week that made you feel slightly more like yourself—even if it only lasted a few minutes?",
+          "Try this one: If you didn't have to manage anyone else's expectations for the next 24 hours, what would you spend your energy on first?",
+          "A gentle question for today: What is something you've been carrying quietly that would feel lighter simply by being named out loud?",
+        ],
+        history
+      ),
+    };
+  }
+
+  // Practical social questions: making friends / starting conversations
+  if (/\b(how to make friends|make friends|start a conversation|talk to people|talk to someone|approach someone|awkward talking)\b/i.test(lower)) {
+    return {
+      listeningMode: 'Practical & Encouraging',
+      realWorldNudge: true,
+      reply:
+        "Starting a conversation rarely works well when you put pressure on yourself to be instantly interesting. Most real connections begin with something ordinary and low-stakes—a brief comment about a shared class, asking a small question you already know the answer to, or noticing something in the room.\n\n" +
+        "The goal of a first exchange isn't to become instant friends; it's simply to signal warmth and openness. Over time, those small, repeated moments of familiarity are what quietly turn into real friendships.",
+    };
+  }
+
+  // Late-night overthinking / sleep
+  if (/\b(can't sleep|cant sleep|late night|overthinking|mind won't stop|racing thoughts)\b/i.test(lower)) {
+    return {
+      listeningMode: 'Evening Grounding',
+      realWorldNudge: false,
+      reply: pickUnused(
+        [
+          "At night, thoughts tend to lose their sense of proportion because there is nothing left to distract you from them. Things that feel manageable in daylight can suddenly seem urgent at midnight.\n\nYou don't have to solve tomorrow's problems tonight. Letting a thought sit on paper—or right here—often gives your mind permission to rest.",
+          "When your mind keeps replaying conversations or worries late at night, it is usually trying to protect you by rehearsing every outcome. Gently reminding yourself that nothing needs to be decided before morning can take some of that urgency away.",
+        ],
+        history
+      ),
+    };
+  }
+
+  // School / work / exam pressure
+  if (/\b(exam|exams|test|grades|assignment|homework|deadline|project|failing|study)\b/i.test(lower)) {
+    return {
+      listeningMode: 'Clarifying Under Pressure',
+      realWorldNudge: false,
+      reply: pickUnused(
+        [
+          "Academic and work pressure has a way of making everything feel like an all-or-nothing verdict on your worth, when in reality it is just a demanding season.\n\nInstead of looking at the entire mountain at once, what is the smallest concrete piece you could touch for just fifteen minutes?",
+          "It is exhausting when deadlines stack up and your energy runs thin at the same time. Separating what genuinely needs your attention today from what can wait until tomorrow often restores a surprising amount of calm.",
+        ],
+        history
+      ),
+    };
+  }
+
+  // Self-doubt / comparison
+  if (/\b(not good enough|compare|comparison|behind everyone|failure|hate myself|insecure)\b/i.test(lower)) {
+    return {
+      listeningMode: 'Grounded Perspective',
+      realWorldNudge: false,
+      reply: pickUnused(
+        [
+          "Comparing your internal, unedited reality to other people's polished surface almost always produces an unfair conclusion. You see every doubt you carry; you only see the moments others choose to show.\n\nMoving at your own pace does not mean you are falling behind—it means you are building something real.",
+          "Self-criticism often masquerades as honesty, when in fact it is just harshness. Being fair to yourself means noticing where you are struggling without turning that struggle into your entire identity.",
+        ],
+        history
+      ),
+    };
+  }
+
+  // Natural memory integration
   const relevantMemory = memories[0];
   const memoryContext = relevantMemory
     ? `Given what you shared earlier about ${relevantMemory.content.slice(0, 72).replace(/\.$/, '')}, it makes sense that this is still sitting with you. `
     : '';
 
-  // 4. Nuanced, linguistically precise observations (distinguishing explicit vs. underlying emotion)
   const hasSchoolOrCrowd = /\b(school|class|lunch|hallway|everyone|people|friends|around)\b/i.test(
     lower
   );
 
+  // 4. Rich, varied tone-based responses (never repeating the same phrasing)
   let coreObservation = '';
 
   switch (signal.primaryTone) {
     case 'lonely':
-      if (hasSchoolOrCrowd) {
-        coreObservation =
-          "What makes this particularly difficult isn't simply being alone. It is watching people around you share experiences effortlessly while feeling as though you are standing outside of that connection. Those are two very different experiences, and the second can be quietly exhausting.";
-      } else {
-        coreObservation =
-          "Loneliness is rarely just the absence of people; more often, it is the absence of being genuinely understood. When you don't have someone you can speak plainly with, even ordinary days can begin to feel noticeably heavier.";
-      }
+      coreObservation = hasSchoolOrCrowd
+        ? pickUnused(
+            [
+              "What makes this particularly difficult isn't simply being alone. It is watching people around you share experiences effortlessly while feeling as though you are standing outside of that connection. Those are two very different experiences, and the second can be quietly exhausting.",
+              "Walking through crowded spaces while feeling unseen takes a specific kind of energy. It isn't that you don't want connection—it's that surface-level noise around you can make genuine closeness feel even further away.",
+            ],
+            history
+          )
+        : pickUnused(
+            [
+              "Loneliness is rarely just the absence of people; more often, it is the absence of being genuinely understood. When you don't have someone you can speak plainly with, even ordinary days can begin to feel noticeably heavier.",
+              "There is a quiet fatigue that comes from keeping everything inside because no one around you seems to notice. Wanting someone to actually hear you is one of the most natural human needs there is.",
+            ],
+            history
+          );
       break;
 
     case 'overwhelmed':
-      coreObservation =
-        "When several demands or unspoken worries accumulate at once, the difficulty isn't any single issue—it's the lack of mental margin between them. Under that kind of load, feeling worn down is a reasonable response rather than a personal failing.";
+      coreObservation = pickUnused(
+        [
+          "When several demands or unspoken worries accumulate at once, the difficulty isn't any single issue—it's the lack of mental margin between them. Under that kind of load, feeling worn down is a reasonable response rather than a personal failing.",
+          "It sounds as though everything is asking for your attention at the exact same moment. When your bandwidth is stretched that thin, even small decisions start feeling disproportionately heavy.",
+        ],
+        history
+      );
       break;
 
     case 'anxious':
-      coreObservation =
-        "In socially charged environments, it is easy for your attention to turn inward—monitoring how you come across or anticipating awkwardness before it even happens. That constant vigilance takes a quiet toll, even when nothing visibly goes wrong.";
+      coreObservation = pickUnused(
+        [
+          "In socially charged environments, it is easy for your attention to turn inward—monitoring how you come across or anticipating awkwardness before it even happens. That constant vigilance takes a quiet toll, even when nothing visibly goes wrong.",
+          "Uncertainty has a way of making the mind rehearse worst-case scenarios just to feel prepared. That tension is tiring, even when you look completely composed on the outside.",
+        ],
+        history
+      );
       break;
 
     case 'frustrated':
-      coreObservation =
-        "Frustration usually points to something you care about meeting unnecessary friction. You don't have to rush toward a silver lining right away; sometimes it is more honest simply to acknowledge that the situation feels unfair or wearing.";
+      coreObservation = pickUnused(
+        [
+          "Frustration usually points to something you care about meeting unnecessary friction. You don't have to rush toward a silver lining right away; sometimes it is more honest simply to acknowledge that the situation feels unfair or wearing.",
+          "It makes sense that you feel worn thin by that. When you put genuine effort into something and still run into walls, irritation is a natural signal—not something you need to apologize for.",
+        ],
+        history
+      );
       break;
 
     case 'hopeful':
-      coreObservation =
-        "There is a meaningful difference between forcing optimism and noticing genuine movement. Even a modest shift—speaking up once, or feeling slightly more at ease—suggests that your effort is beginning to create a little room.";
+      coreObservation = pickUnused(
+        [
+          "There is a meaningful difference between forcing optimism and noticing genuine movement. Even a modest shift—speaking up once, or feeling slightly more at ease—suggests that your effort is beginning to create a little room.",
+          "That sounds like a real, grounded bright spot. Taking a moment to actually notice when something goes well helps balance out the days that feel heavier.",
+        ],
+        history
+      );
       break;
 
     case 'reflective':
-      coreObservation =
-        "Stepping back to examine your own reactions without immediately judging them is a quiet form of clarity. It often takes a while before recurring thoughts become clear enough to put into words.";
+      coreObservation = pickUnused(
+        [
+          "Stepping back to examine your own reactions without immediately judging them is a quiet form of clarity. It often takes a while before recurring thoughts become clear enough to put into words.",
+          "There is real value in noticing the pattern behind what you're feeling rather than just reacting to it. Once you can name what's happening, it usually holds a little less power over you.",
+        ],
+        history
+      );
       break;
 
     case 'uncertain':
-      coreObservation =
-        "Not every experience fits neatly into a single emotion. When feelings are mixed or indistinct, sitting with that ambiguity for a moment is often more honest than forcing a tidy label onto it.";
+      coreObservation = pickUnused(
+        [
+          "Not every experience fits neatly into a single emotion. When feelings are mixed or indistinct, sitting with that ambiguity for a moment is often more honest than forcing a tidy label onto it.",
+          "It is completely reasonable to feel unsure right now. Clarity rarely arrives all at once—usually it shows up one small realization at a time.",
+        ],
+        history
+      );
       break;
 
     case 'calm':
     default:
-      coreObservation =
-        userText.trim().length < 30
-          ? "You're welcome to take this at whatever pace feels natural. There is no agenda here—we can talk about something specific, or simply wander through whatever is on your mind."
-          : "There is a steadiness in how you're laying this out. When things feel relatively clear, it becomes much easier to notice what actually deserves your energy.";
+      coreObservation = pickUnused(
+        [
+          "There is a steadiness in how you're laying this out. When things feel relatively clear, it becomes much easier to notice what actually deserves your energy.",
+          "I'm glad you brought that up. Tell me a little more about what stood out to you most about it.",
+          "That's an interesting thing to sit with. Where does your mind go next when you think about it?",
+        ],
+        history
+      );
       break;
   }
 
-  // 5. Contextual development based on tone shift or intent (never mechanical)
   let development = '';
   if (signal.toneShift === 'heavier') {
     development =
@@ -134,7 +323,6 @@ function buildLocalPersonalizedReply(input: ResponseGenerationInput): {
       "If it helps to look at it practically without oversimplifying: it may be worth separating what is genuinely within your influence today from what is simply noise around you.";
   }
 
-  // 6. Measured, non-preachy real-world encouragement (only when earned & contextually natural)
   let realWorldNudge = false;
   let closingThought = '';
   if (

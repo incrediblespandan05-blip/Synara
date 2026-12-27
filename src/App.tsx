@@ -122,9 +122,12 @@ export function App() {
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voiceBannerMsg, setVoiceBannerMsg] = useState<string | null>(null);
+  const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
+  const [typedLength, setTypedLength] = useState(0);
 
   const recognitionRef = useRef<SpeechRecognitionHandle | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const typingTimerRef = useRef<number | null>(null);
 
   const activeThread = useMemo(
     () => threads.find((t) => t.id === activeThreadId) ?? threads[0],
@@ -177,7 +180,59 @@ export function App() {
     if (!isWelcomeScreen) {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [activeThread.messages.length, isThinking, isWelcomeScreen]);
+  }, [activeThread.messages.length, isThinking, typedLength, isWelcomeScreen]);
+
+  useEffect(() => {
+    return () => {
+      if (typingTimerRef.current !== null) {
+        window.clearTimeout(typingTimerRef.current);
+      }
+    };
+  }, []);
+
+  const startTypewriter = (messageId: string, fullText: string) => {
+    if (typingTimerRef.current !== null) {
+      window.clearTimeout(typingTimerRef.current);
+    }
+
+    // Tokenize into words + whitespace so spacing and line breaks animate naturally
+    const tokens = fullText.match(/\S+\s*/g) ?? [fullText];
+    let index = 0;
+    let currentLen = 0;
+
+    setTypingMessageId(messageId);
+    setTypedLength(0);
+
+    const step = () => {
+      if (index >= tokens.length) {
+        setTypingMessageId(null);
+        typingTimerRef.current = null;
+        return;
+      }
+
+      const token = tokens[index];
+      index += 1;
+      currentLen += token.length;
+      setTypedLength(currentLen);
+
+      const trimmed = token.trimEnd();
+      const endsSentence = /[.!?]$/.test(trimmed);
+      const endsClause = /[,;:—]$/.test(trimmed);
+      const hasNewline = token.includes('\n');
+
+      const delay = hasNewline
+        ? 110
+        : endsSentence
+        ? 95
+        : endsClause
+        ? 55
+        : 28;
+
+      typingTimerRef.current = window.setTimeout(step, delay);
+    };
+
+    typingTimerRef.current = window.setTimeout(step, 40);
+  };
 
   const handleUpdateSettings = (next: Partial<LLMSettings>) => {
     setSettings((prev) => ({ ...prev, ...next }));
@@ -355,6 +410,11 @@ export function App() {
         settings,
       });
 
+      // Brief natural pause before Synara begins typing
+      if (settings.provider === 'local') {
+        await new Promise((resolve) => setTimeout(resolve, 260));
+      }
+
       const assistantMsg: Message = {
         id: `msg_a_${Date.now()}`,
         role: 'assistant',
@@ -377,6 +437,9 @@ export function App() {
         )
       );
 
+      setIsThinking(false);
+      startTypewriter(assistantMsg.id, reply);
+
       if (settings.autoSpeakReplies) {
         speakText(
           reply,
@@ -385,7 +448,7 @@ export function App() {
           () => setIsSpeaking(false)
         );
       }
-    } finally {
+    } catch {
       setIsThinking(false);
     }
   };
@@ -639,9 +702,19 @@ export function App() {
                     </div>
                   </div>
                 ) : (
-                  activeThread.messages.map((msg) => (
+                  activeThread.messages.map((msg) => {
+                    const isCurrentlyTyping =
+                      msg.role === 'assistant' && msg.id === typingMessageId;
+                    const visibleContent = isCurrentlyTyping
+                      ? msg.content.slice(0, typedLength)
+                      : msg.content;
+
+                    return (
                     <div key={msg.id} className={`msg-row ${msg.role}`}>
-                      <div className="msg-bubble">{msg.content}</div>
+                      <div className="msg-bubble">
+                        {visibleContent}
+                        {isCurrentlyTyping && <span className="typing-cursor" />}
+                      </div>
 
                       {msg.role === 'user' &&
                         msg.memoryCandidate &&
@@ -684,7 +757,7 @@ export function App() {
                           </div>
                         )}
 
-                      {msg.role === 'assistant' && (
+                      {msg.role === 'assistant' && !isCurrentlyTyping && (
                         <div className="msg-meta">
                           <button
                             className="pill-btn"
@@ -697,7 +770,8 @@ export function App() {
                         </div>
                       )}
                     </div>
-                  ))
+                    );
+                  })
                 )}
 
                 {isThinking && (
