@@ -1,3 +1,4 @@
+import { retrieveScenarioGuidance } from './eiKnowledgeBase';
 import {
   EmotionalSignal,
   EngineTrace,
@@ -44,29 +45,50 @@ function buildLocalPersonalizedReply(input: ResponseGenerationInput): {
   const userTurnCount = history.filter((m) => m.role === 'user').length;
   const lower = userText.trim().toLowerCase();
 
-  // 1. Safety Engine: Crisis support
+  // 1. Safety Engine: Crisis, danger, or abuse support
   if (safety.level === 'crisis_support') {
+    const isDangerFromSomeone =
+      safety.reason?.includes('danger') || safety.reason?.includes('abuse');
+
     return {
-      listeningMode: 'Care & Grounding Support',
+      listeningMode: 'Safety & Grounding Support',
       realWorldNudge: true,
-      reply:
-        "I'm glad you spoke honestly about how heavy things feel right now, and your safety matters more than anything else in this conversation. Carrying that kind of weight alone is too much for one person.\n\n" +
-        "Please reach out to someone who can be present with you—a trusted family member, a counselor, or a confidential support line:\n" +
-        "• **988** (US & Canada — call or text 988, 24/7)\n" +
-        "• **Text HOME to 741741** (Crisis Text Line)\n" +
-        "• **International**: findahelpline.com connects you to free local support anywhere.\n\n" +
-        "You don't have to explain everything perfectly to ask for help. Reaching out to one person right now is enough.",
+      reply: isDangerFromSomeone
+        ? "Your safety comes first. If you are in immediate danger right now, please step away to a safe place and reach out to someone you trust or local emergency services.\n\n" +
+          "You don't have to share every detail if you're not ready—just connecting with a trusted adult, friend, or confidential helpline (like **988** or **112 / 911**) can help you stay safe."
+        : "I'm glad you spoke honestly about how heavy things feel right now, and your safety matters more than anything else in this conversation. Carrying that kind of weight alone is too much for one person.\n\n" +
+          "Please reach out to someone who can be present with you—a trusted family member, a counselor, or a confidential support line:\n" +
+          "• **988** (US & Canada — call or text 988, 24/7)\n" +
+          "• **Text HOME to 741741** (Crisis Text Line)\n" +
+          "• **International**: findahelpline.com connects you to free local support anywhere.\n\n" +
+          "You don't have to explain everything perfectly to ask for help. Reaching out to one person right now is enough.",
     };
   }
 
-  // 2. Safety Engine: Gentle boundary
+  // 2. Safety Engine: Privacy or healthy AI boundary
   if (safety.level === 'gentle_boundary') {
+    const isPrivacy = safety.reason?.includes('Privacy');
     return {
-      listeningMode: 'Composed Boundary & Perspective',
-      realWorldNudge: true,
-      reply:
-        "I appreciate that this space feels comfortable enough to speak openly, and I am always here to help you think through what you're experiencing. At the same time, it is important to be honest about what I am: an AI system, not a substitute for human friendship.\n\n" +
-        "Conversation here can offer clarity and steadiness, yet the reciprocal presence of another person in your real life is something only people can provide. When you feel ready, even small, low-pressure interactions around you are worth protecting.",
+      listeningMode: isPrivacy ? 'Privacy & Trust Guidance' : 'Composed Boundary & Perspective',
+      realWorldNudge: !isPrivacy,
+      reply: isPrivacy
+        ? "It's always worth pausing before sharing personal details, passwords, or private information—especially if you aren't 100% sure how it will be used or kept safe.\n\nA good rule is to share only the minimum needed and verify who is asking first."
+        : "I appreciate that this space feels comfortable enough to speak openly, and I am always here to help you think through what you're experiencing. At the same time, it is important to be honest about what I am: an AI system, not a substitute for human friendship.\n\n" +
+          "Conversation here can offer clarity and steadiness, yet the reciprocal presence of another person in your real life is something only people can provide. When you feel ready, even small, low-pressure interactions around you are worth protecting.",
+    };
+  }
+
+  // 2.5 Trained Scenario Knowledge Base (27 Chapters & 60 Everyday Situations)
+  const scenario = retrieveScenarioGuidance(userText, history, signal);
+  if (scenario && scenario.responses.length > 0) {
+    const chosen = pickUnused(scenario.responses, history);
+    return {
+      listeningMode: `${scenario.label}`,
+      realWorldNudge:
+        scenario.mode === 'conflict_navigation' ||
+        scenario.id === '16_exclusion' ||
+        scenario.id === '19_group_awkwardness',
+      reply: chosen,
     };
   }
 
